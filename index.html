@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#060913" />
+    <meta
+      name="description"
+      content="Orbia is a daily word-association game that sharpens vocabulary and creative thinking in 20 seconds."
+    />
+    <title>Orbia — Daily Word-Association Orbit</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/orbit.css" />
+    <link rel="stylesheet" href="css/screens.css" />
+    <link rel="stylesheet" href="css/auth-home.css" />
+  </head>
+  <body>
+    <div class="cosmic-bg" aria-hidden="true">
+      <div class="cosmic-glow cosmic-glow--primary"></div>
+      <div class="cosmic-glow cosmic-glow--secondary"></div>
+      <div class="cosmic-glow cosmic-glow--core"></div>
+      <div class="starfield"></div>
+    </div>
+
+    <div class="app-shell">
+      <header class="top-nav" role="banner">
+        <button
+          type="button"
+          class="brand"
+          data-nav="home"
+          aria-label="Orbia home"
+        >
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="orbiaRingGrad" x1="4" y1="6" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#A78BFA" />
+                </linearGradient>
+                <radialGradient id="orbiaCoreGrad" cx="38%" cy="32%" r="70%">
+                  <stop offset="0%" stop-color="#E0F2FE" />
+                  <stop offset="45%" stop-color="#60A5FA" />
+                  <stop offset="100%" stop-color="#6D28D9" />
+                </radialGradient>
+              </defs>
+              <ellipse
+                cx="18"
+                cy="18"
+                rx="15"
+                ry="6.5"
+                transform="rotate(-24 18 18)"
+                stroke="url(#orbiaRingGrad)"
+                stroke-width="1.8"
+                stroke-opacity="0.9"
+              />
+              <circle cx="18" cy="18" r="6.2" fill="url(#orbiaCoreGrad)" />
+              <circle cx="30.2" cy="12.5" r="2.1" fill="#7DD3FC" />
+            </svg>
+          </span>
+          <span class="brand__wordmark">Orbia</span>
+        </button>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <button type="button" class="nav-pill" data-nav="home" data-route="home">
+            Home
+          </button>
+          <button type="button" class="nav-pill" data-nav="practice" data-route="practice">
+            Practice
+          </button>
+          <button type="button" class="nav-pill" data-nav="lexicon" data-route="lexicon">
+            Lexicon
+          </button>
+        </nav>
+
+        <div class="nav-right-group">
+          <button
+            type="button"
+            class="streak-chip"
+            id="streak-chip"
+            data-action="show-stats"
+            aria-label="View your orbit progress and streak"
+            title="Your progress"
+          >
+            <span class="streak-chip__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path
+                  d="M10 2.5L12.1 7.9L17.5 10L12.1 12.1L10 17.5L7.9 12.1L2.5 10L7.9 7.9L10 2.5Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span class="streak-chip__value" id="nav-streak-count">0</span>
+            <span class="streak-chip__label">streak</span>
+          </button>
+
+          <button
+            type="button"
+            class="avatar-btn"
+            id="btn-profile-avatar"
+            aria-label="Open profile and progress"
+            title="Profile"
+          >
+            <span id="nav-avatar-initials">G</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-stage" id="main-stage">
+        <!-- INTERFACE 1 — Sign In / Sign Up -->
+        <section class="screen" id="screen-auth" data-screen="auth" aria-labelledby="auth-title" hidden>
+          <div class="auth-layout">
+            <div class="auth-intro">
+              <div class="auth-brand">
+                <span class="auth-brand__mark" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse
+                      cx="18"
+                      cy="18"
+                      rx="15"
+                      ry="6.5"
+                      transform="rotate(-24 18 18)"
+                      stroke="url(#orbiaRingGrad)"
+                      stroke-width="1.9"
+                    />
+                    <circle cx="18" cy="18" r="6.4" fill="url(#orbiaCoreGrad)" />
+                    <circle cx="30.2" cy="12.5" r="2.2" fill="#7DD3FC" />
+                  </svg>
+                </span>
+                <span class="auth-brand__name">Orbia</span>
+              </div>
+
+              <h1 class="auth-heading" id="auth-title">
+                Your next idea<br />
+                <span class="text-gradient">starts here.</span>
+              </h1>
+
+              <p class="auth-subcopy">
+                Think differently. Make connections. Discover new words.
+              </p>
+
+              <div class="auth-orbit-art" aria-hidden="true">
+                <div class="auth-orbit-art__ring auth-orbit-art__ring--1">
+                  <span class="auth-orbit-art__dot auth-orbit-art__dot--blue"></span>
+                </div>
+                <div class="auth-orbit-art__ring auth-orbit-art__ring--2">
+                  <span class="auth-orbit-art__dot auth-orbit-art__dot--violet"></span>
+                </div>
+                <div class="auth-orbit-art__ring auth-orbit-art__ring--3"></div>
+                <div class="auth-orbit-art__core"></div>
+                <span class="auth-orbit-art__pill auth-orbit-art__pill--a">Ephemeral</span>
+                <span class="auth-orbit-art__pill auth-orbit-art__pill--b">Cadence</span>
+                <span class="auth-orbit-art__pill auth-orbit-art__pill--c">Nexus</span>
+              </div>
+            </div>
+
+            <div class="glass-card auth-card">
+              <div class="auth-switch" id="auth-switch" data-mode="signin" role="tablist" aria-label="Authentication mode">
+                <span class="auth-switch__thumb" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  class="auth-switch__tab is-active"
+                  id="tab-signin"
+                  data-auth-tab="signin"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="form-signin"
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  class="auth-switch__tab"
+                  id="tab-signup"
+                  data-auth-tab="signup"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="form-signup"
+                >
+                  Sign Up
+                </button>
+              </div>
+
+              <div class="auth-alert" id="auth-alert" role="status" aria-live="polite" hidden></div>
+
+              <!-- Sign In Form -->
+              <form class="auth-form" id="form-signin" role="tabpanel" aria-labelledby="tab-signin" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="signin-email">Email address</label>
+                  <input
+                    id="signin-email"
+                    name="email"
+                    type="email"
+                    class="text-input"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                  />
+                  <p class="field-error" id="signin-email-error" hidden></p>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="signin-password">Password</label>
+                  <div class="input-wrap input-wrap--password">
+                    <input
+                      id="signin-password"
+                      name="password"
+                      type="password"
+                      class="text-input"
+                      placeholder="Enter your password"
+                      autocomplete="current-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="pw-toggle"
+                      data-toggle-password="signin-password"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M2.5 10C4.2 6.8 6.9 5 10 5C13.1 5 15.8 6.8 17.5 10C15.8 13.2 13.1 15 10 15C6.9 15 4.2 13.2 2.5 10Z" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p class="field-error" id="signin-password-error" hidden></p>
+                </div>
+
+                <div class="auth-row">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="signin-remember" checked />
+                    <span>Remember me</span>
+                  </label>
+                  <button type="button" class="text-link" id="btn-forgot-password">Forgot password?</button>
+                </div>
+
+                <button type="submit" class="btn btn--primary auth-submit" id="btn-signin-submit">
+                  <span class="btn-label">Sign In</span>
+                </button>
+              </form>
+
+              <!-- Sign Up Form -->
+              <form class="auth-form" id="form-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
+                <div class="field-group">
+                  <label class="field-label" for="signup-name">Full name or display name</label>
+                  <input
+                    id="signup-name"
+                    name="name"
+                    type="text"
+                    class="text-input"
+                    placeholder="Alex Rivera"
+                    autocomplete="name"
+                    maxlength="48"
+                    required
+                  />
+                  <p class="field-error" id="signup-name-error" hidden></p>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="signup-email">Email address</label>
+                  <input
+                    id="signup-email"
+                    name="email"
+                    type="email"
+                    class="text-input"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                  />
+                  <p class="field-error" id="signup-email-error" hidden></p>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="signup-password">Password</label>
+                  <div class="input-wrap input-wrap--password">
+                    <input
+                      id="signup-password"
+                      name="password"
+                      type="password"
+                      class="text-input"
+                      placeholder="At least 6 characters"
+                      autocomplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="pw-toggle"
+                      data-toggle-password="signup-password"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M2.5 10C4.2 6.8 6.9 5 10 5C13.1 5 15.8 6.8 17.5 10C15.8 13.2 13.1 15 10 15C6.9 15 4.2 13.2 2.5 10Z" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p class="field-error" id="signup-password-error" hidden></p>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="signup-confirm">Confirm password</label>
+                  <div class="input-wrap input-wrap--password">
+                    <input
+                      id="signup-confirm"
+                      name="confirmPassword"
+                      type="password"
+                      class="text-input"
+                      placeholder="Re-enter your password"
+                      autocomplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="pw-toggle"
+                      data-toggle-password="signup-confirm"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M2.5 10C4.2 6.8 6.9 5 10 5C13.1 5 15.8 6.8 17.5 10C15.8 13.2 13.1 15 10 15C6.9 15 4.2 13.2 2.5 10Z" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p class="field-error" id="signup-confirm-error" hidden></p>
+                </div>
+
+                <button type="submit" class="btn btn--primary auth-submit" id="btn-signup-submit">
+                  <span class="btn-label">Create Account</span>
+                </button>
+              </form>
+
+              <!-- Forgot Password Form -->
+              <form class="auth-form" id="form-reset" novalidate hidden>
+                <div class="auth-reset-header">
+                  <h3>Reset your password</h3>
+                  <p>Enter your account email and we’ll simulate sending a reset link (ready for Supabase Auth).</p>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="reset-email">Email address</label>
+                  <input
+                    id="reset-email"
+                    name="email"
+                    type="email"
+                    class="text-input"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                  />
+                  <p class="field-error" id="reset-email-error" hidden></p>
+                </div>
+                <button type="submit" class="btn btn--primary auth-submit" id="btn-reset-submit">
+                  <span class="btn-label">Send Reset Link</span>
+                </button>
+                <button type="button" class="text-link" id="btn-back-to-signin">← Back to Sign In</button>
+              </form>
+
+              <div class="auth-divider">or</div>
+
+              <button type="button" class="btn btn--ghost auth-guest-btn" id="btn-continue-guest">
+                Continue as Guest
+              </button>
+
+              <p class="auth-demo-note">
+                Local demo mode — accounts stay in your browser until you connect Supabase.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- INTERFACE 2 — Orbia Home / Mode Selection Dashboard -->
+        <section class="screen" id="screen-home" data-screen="home" aria-labelledby="home-title" hidden>
+          <div class="home-layout">
+            <div class="home-greeting">
+              <div>
+                <p class="home-greeting__welcome" id="home-greeting-line">Welcome back, Explorer.</p>
+                <p class="home-greeting__sub">Ready to think beyond the obvious?</p>
+              </div>
+              <span class="pill-tag" id="home-date-tag">Daily Orbit Ready</span>
+            </div>
+
+            <div class="home-heading-block">
+              <h1 class="home-title" id="home-title">
+                Choose your <span class="text-gradient">orbit.</span>
+              </h1>
+              <p class="home-subtitle">Every path leads to a new discovery.</p>
+            </div>
+
+            <div class="mode-grid">
+              <!-- Card 1: Daily Orbit -->
+              <article
+                class="mode-card mode-card--daily"
+                data-mode-action="daily"
+                tabindex="0"
+                role="link"
+                aria-labelledby="card-daily-title"
+              >
+                <div class="mode-card__top">
+                  <span class="mode-card__badge" id="home-daily-badge">Daily Challenge</span>
+                  <span class="mode-card__meta" id="home-daily-num">Orbit #01</span>
+                </div>
+
+                <div class="mode-visual" aria-hidden="true">
+                  <div class="mini-orbit">
+                    <div class="mini-orbit__ring"></div>
+                    <div class="mini-orbit__core">20s</div>
+                    <div class="mini-orbit__spinner" id="home-daily-orbit-spinner"></div>
+                  </div>
+                </div>
+
+                <div class="mode-card__body">
+                  <h2 class="mode-card__title" id="card-daily-title">Daily Orbit</h2>
+                  <p class="mode-card__tagline">One puzzle. One day. Endless possibilities.</p>
+                  <ul class="mode-card__features">
+                    <li>One new daily challenge</li>
+                    <li>20-second countdown timer</li>
+                    <li>Creative word association</li>
+                    <li>Rarity-based scoring</li>
+                  </ul>
+                  <button type="button" class="btn btn--primary mode-card__cta" id="btn-home-daily">
+                    <span id="btn-home-daily-label">Play Daily Orbit</span>
+                    <svg class="btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </article>
+
+              <!-- Card 2: Practice Orbit -->
+              <article
+                class="mode-card mode-card--practice"
+                data-mode-action="practice"
+                tabindex="0"
+                role="link"
+                aria-labelledby="card-practice-title"
+              >
+                <div class="mode-card__top">
+                  <span class="mode-card__badge mode-card__badge--violet">Free Play</span>
+                  <span class="mode-card__meta" id="home-practice-count">9 orbits</span>
+                </div>
+
+                <div class="mode-visual" aria-hidden="true">
+                  <div class="interlock-visual">
+                    <div class="interlock-ring interlock-ring--a"></div>
+                    <div class="interlock-ring interlock-ring--b"></div>
+                    <div class="interlock-ring interlock-ring--c"></div>
+                    <span class="bubble-dot bubble-dot--1">Lens</span>
+                    <span class="bubble-dot bubble-dot--3">Spark</span>
+                    <span class="bubble-dot bubble-dot--2">Tide</span>
+                  </div>
+                </div>
+
+                <div class="mode-card__body">
+                  <h2 class="mode-card__title" id="card-practice-title">Practice Orbit</h2>
+                  <p class="mode-card__tagline">Experiment. Explore. Get creative.</p>
+                  <ul class="mode-card__features">
+                    <li>Unlimited practice puzzles</li>
+                    <li>No pressure on your daily streak</li>
+                    <li>Improve your association skills</li>
+                  </ul>
+                  <button type="button" class="btn btn--ghost mode-card__cta" id="btn-home-practice">
+                    Start Practising
+                  </button>
+                </div>
+              </article>
+
+              <!-- Card 3: Vocabulary -->
+              <article
+                class="mode-card mode-card--vocab"
+                data-mode-action="lexicon"
+                tabindex="0"
+                role="link"
+                aria-labelledby="card-vocab-title"
+              >
+                <div class="mode-card__top">
+                  <span class="mode-card__badge mode-card__badge--mint">Orbit Lexicon</span>
+                  <span class="mode-card__meta" id="home-vocab-count">1 / 9</span>
+                </div>
+
+                <div class="mode-visual" aria-hidden="true">
+                  <div class="vocab-float-card">
+                    <div class="vocab-float-card__pos" id="home-vocab-preview-pos">adjective</div>
+                    <div class="vocab-float-card__word" id="home-vocab-preview-word">Ephemeral</div>
+                    <div class="vocab-float-card__ipa" id="home-vocab-preview-ipa">/ɪˈfɛm.ər.əl/</div>
+                    <div class="vocab-float-card__line"></div>
+                    <div class="vocab-float-card__line vocab-float-card__line--short"></div>
+                  </div>
+                </div>
+
+                <div class="mode-card__body">
+                  <h2 class="mode-card__title" id="card-vocab-title">Vocabulary</h2>
+                  <p class="mode-card__tagline">Discover words worth knowing.</p>
+                  <ul class="mode-card__features">
+                    <li>Learn new words &amp; meanings</li>
+                    <li>Pronunciation &amp; audio playback</li>
+                    <li>Example sentences</li>
+                    <li>Related words &amp; memory hooks</li>
+                  </ul>
+                  <button type="button" class="btn btn--ghost mode-card__cta" id="btn-home-vocab">
+                    Explore Vocabulary
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <!-- Secondary Progress Strip -->
+            <div class="home-secondary" aria-label="Your orbit progress">
+              <div class="home-stats">
+                <div class="home-stat">
+                  <span class="home-stat__value" id="home-stat-streak">0</span>
+                  <span class="home-stat__label">Day Streak</span>
+                </div>
+                <div class="metric-divider" aria-hidden="true"></div>
+                <div class="home-stat">
+                  <span class="home-stat__value" id="home-stat-played">0</span>
+                  <span class="home-stat__label">Puzzles Played</span>
+                </div>
+                <div class="metric-divider" aria-hidden="true"></div>
+                <div class="home-stat">
+                  <span class="home-stat__value" id="home-stat-words">1 / 9</span>
+                  <span class="home-stat__label">Words Discovered</span>
+                </div>
+              </div>
+
+              <div class="home-progress">
+                <div class="home-progress__head">
+                  <span>Lexicon Discovery Progress</span>
+                  <span class="home-progress__pct" id="home-progress-pct">11%</span>
+                </div>
+                <div class="home-progress__track" role="progressbar" id="home-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="11">
+                  <div class="home-progress__fill" id="home-progress-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Game Screen -->
+        <section class="screen" id="screen-game" data-screen="game" aria-labelledby="game-mode-label" hidden>
+          <div class="game-layout">
+            <div class="game-header">
+              <div class="game-header__left">
+                <button type="button" class="icon-back" id="btn-game-back" aria-label="Exit current orbit">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>Back</span>
+                </button>
+              </div>
+
+              <div class="game-header__center">
+                <span class="mode-badge" id="game-mode-label">Daily Orbit</span>
+                <span class="game-theme" id="game-theme-label">3–4 words · 1 connection</span>
+              </div>
+
+              <div class="game-header__right">
+                <button type="button" class="nudge-btn" id="btn-nudge" aria-label="Show a clue nudge" title="Show a clue nudge" aria-describedby="nudge-banner">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M10 3C6.96 3 4.5 5.36 4.5 8.28C4.5 10.22 5.58 11.9 7.2 12.82V14.75C7.2 15.16 7.54 15.5 7.95 15.5H12.05C12.46 15.5 12.8 15.16 12.8 14.75V12.82C14.42 11.9 15.5 10.22 15.5 8.28C15.5 5.36 13.04 3 10 3Z" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M8 17.5H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                  <span>Nudge</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="nudge-banner" id="nudge-banner" hidden></div>
+
+            <div class="orbit-stage" id="orbit-stage" role="region" aria-label="Orbiting word puzzle">
+              <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
+              <div class="orbit-ring orbit-ring--track" aria-hidden="true"></div>
+              <div class="orbit-ring orbit-ring--inner" aria-hidden="true"></div>
+
+              <div class="orbit-spinner" id="orbit-spinner">
+                <svg class="orbit-connectors" id="orbit-connectors" viewBox="0 0 400 400" aria-hidden="true"></svg>
+                <!-- Word nodes inserted safely via JS -->
+              </div>
+
+              <div class="timer-core" id="timer-core" aria-label="Time remaining">
+                <svg class="timer-ring" viewBox="0 0 140 140" aria-hidden="true">
+                  <circle class="timer-ring__bg" cx="70" cy="70" r="60" />
+                  <circle class="timer-ring__progress" id="timer-ring-progress" cx="70" cy="70" r="60" />
+                </svg>
+                <div class="timer-core__inner">
+                  <span class="timer-core__value" id="timer-value">20</span>
+                  <span class="timer-core__unit">SEC</span>
+                </div>
+              </div>
+              <span class="sr-only" id="timer-live" aria-live="polite"></span>
+            </div>
+
+            <form class="answer-panel" id="answer-form" autocomplete="off" novalidate>
+              <label for="answer-input" class="answer-panel__prompt">
+                Name one word that connects every word in orbit
+              </label>
+              <div class="answer-bar" id="answer-bar">
+                <input
+                  id="answer-input"
+                  name="answer"
+                  type="text"
+                  class="answer-input"
+                  placeholder="Type your connecting word…"
+                  maxlength="32"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  enterkeyhint="done"
+                  aria-describedby="answer-feedback"
+                />
+                <button type="submit" class="btn btn--primary answer-submit" id="btn-submit-answer">
+                  Submit
+                </button>
+              </div>
+              <div class="answer-meta">
+                <p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">
+                  Creative, lateral answers earn higher rarity bonuses.
+                </p>
+                <button type="button" class="text-link" id="btn-skip-orbit">Reveal answer</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. Results Screen -->
+        <section class="screen" id="screen-results" data-screen="results" aria-labelledby="results-title" hidden>
+          <div class="results-layout">
+            <div class="glass-card results-card">
+              <div class="results-top">
+                <span class="tier-badge" id="result-tier-badge">Nova Connection</span>
+                <span class="results-mode" id="result-mode-tag">Daily Orbit</span>
+              </div>
+
+              <div class="results-score-block">
+                <div class="score-display">
+                  <span class="score-display__value" id="result-score">0</span>
+                  <span class="score-display__max">/ 1000</span>
+                </div>
+                <h2 class="results-title" id="results-title">Brilliant leap</h2>
+                <p class="results-submitted">
+                  Your word: <strong id="result-player-word">—</strong>
+                  <span class="results-matched-note" id="result-matched-note" hidden></span>
+                </p>
+              </div>
+
+              <div class="orbit-recap" id="result-orbit-words" aria-label="Orbit words"></div>
+
+              <div class="results-explanation">
+                <h3 class="section-label">Why it connects</h3>
+                <p class="explanation-text" id="result-explanation"></p>
+              </div>
+
+              <div class="rarity-card" id="rarity-card">
+                <div class="rarity-card__header">
+                  <div>
+                    <h3 class="section-label">Answer Rarity</h3>
+                    <p class="rarity-summary" id="rarity-summary">—</p>
+                  </div>
+                  <span class="demo-pill" title="This prototype uses curated sample rarity figures rather than live player statistics">
+                    Simulated / Demo Data
+                  </span>
+                </div>
+
+                <div class="rarity-meter" aria-hidden="true">
+                  <div class="rarity-meter__track">
+                    <div class="rarity-meter__fill" id="rarity-meter-fill"></div>
+                    <div class="rarity-meter__marker" id="rarity-meter-marker"></div>
+                  </div>
+                  <div class="rarity-meter__scale">
+                    <span>Common</span>
+                    <span>Clever</span>
+                    <span>Rare Spark</span>
+                  </div>
+                </div>
+                <p class="rarity-footnote">
+                  Estimated from Orbia’s curated starter dataset for this demo — not live player statistics.
+                </p>
+              </div>
+
+              <div class="score-breakdown" aria-label="Score breakdown">
+                <div class="breakdown-cell">
+                  <span class="breakdown-cell__label">Link Fit</span>
+                  <span class="breakdown-cell__value" id="breakdown-fit">+0</span>
+                </div>
+                <div class="breakdown-cell">
+                  <span class="breakdown-cell__label">Rarity Bonus</span>
+                  <span class="breakdown-cell__value" id="breakdown-rarity">+0</span>
+                </div>
+                <div class="breakdown-cell">
+                  <span class="breakdown-cell__label">Speed Bonus</span>
+                  <span class="breakdown-cell__value" id="breakdown-speed">+0</span>
+                </div>
+                <div class="breakdown-cell">
+                  <span class="breakdown-cell__label">Time Used</span>
+                  <span class="breakdown-cell__value" id="breakdown-time">0s</span>
+                </div>
+              </div>
+
+              <div class="other-sparks">
+                <h3 class="section-label">Other creative links</h3>
+                <div class="spark-chips" id="result-other-links"></div>
+              </div>
+
+              <div class="results-actions">
+                <button type="button" class="btn btn--primary btn--lg" id="btn-results-continue">
+                  Continue to Orbit Lexicon
+                  <svg class="btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <div class="results-actions__secondary">
+                  <button type="button" class="btn btn--ghost" id="btn-results-retry">Replay Orbit</button>
+                  <button type="button" class="btn btn--ghost" data-nav="practice">More Practice</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Orbit Lexicon Screen -->
+        <section class="screen" id="screen-lexicon" data-screen="lexicon" aria-labelledby="lexicon-heading" hidden>
+          <div class="lexicon-layout">
+            <div class="section-intro">
+              <div>
+                <p class="eyebrow eyebrow--compact">Vocabulary Lab</p>
+                <h2 class="screen-title" id="lexicon-heading">Orbit Lexicon</h2>
+              </div>
+              <div class="filter-tabs" role="tablist" aria-label="Filter lexicon words">
+                <button type="button" class="filter-tab is-active" data-lexicon-filter="all" role="tab" aria-selected="true">All</button>
+                <button type="button" class="filter-tab" data-lexicon-filter="unlocked" role="tab" aria-selected="false">Unlocked</button>
+                <button type="button" class="filter-tab" data-lexicon-filter="saved" role="tab" aria-selected="false">Saved</button>
+              </div>
+            </div>
+
+            <article class="glass-card lexicon-card" id="lexicon-featured-card" aria-live="polite">
+              <div class="lexicon-card__top">
+                <div class="lexicon-tags">
+                  <span class="pill-tag pill-tag--accent" id="lex-pos">noun</span>
+                  <span class="pill-tag" id="lex-status">Orbit Word</span>
+                </div>
+                <button type="button" class="bookmark-btn" id="btn-lex-save" aria-pressed="false" aria-label="Save word to bookmarks">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5.5 3.5H14.5C15.05 3.5 15.5 3.95 15.5 4.5V16.8L10 13.7L4.5 16.8V4.5C4.5 3.95 4.95 3.5 5.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                  <span id="lex-save-label">Save</span>
+                </button>
+              </div>
+
+              <div class="lexicon-word-row">
+                <div>
+                  <h3 class="lexicon-word" id="lex-word">Ephemeral</h3>
+                  <div class="lexicon-pronunciation">
+                    <span class="lex-ipa" id="lex-ipa">/ɪˈfɛm.ər.əl/</span>
+                    <span class="lex-dot" aria-hidden="true">·</span>
+                    <span class="lex-phonetic" id="lex-phonetic">ih-FEM-er-ul</span>
+                  </div>
+                </div>
+                <button type="button" class="speak-btn" id="btn-lex-speak" aria-label="Listen to pronunciation">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3.5 8H6.8L11 4.2V15.8L6.8 12H3.5V8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M14 7.2C14.9 8.05 15.4 9.02 15.4 10C15.4 10.98 14.9 11.95 14 12.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M16.2 5C17.6 6.3 18.4 8.05 18.4 10C18.4 11.95 17.6 13.7 16.2 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                  <span>Hear</span>
+                </button>
+              </div>
+
+              <div class="lexicon-section">
+                <h4 class="section-label">Meaning</h4>
+                <p class="lexicon-definition" id="lex-definition"></p>
+              </div>
+
+              <div class="lexicon-section">
+                <h4 class="section-label">In a sentence</h4>
+                <blockquote class="lexicon-example" id="lex-example"></blockquote>
+              </div>
+
+              <div class="lexicon-section">
+                <h4 class="section-label">Memory hook</h4>
+                <p class="lexicon-hook" id="lex-hook"></p>
+              </div>
+
+              <div class="lexicon-section">
+                <h4 class="section-label">Related words</h4>
+                <div class="related-chips" id="lex-related"></div>
+                <p class="related-note" id="lex-related-note" hidden></p>
+              </div>
+
+              <div class="lexicon-footer">
+                <div class="lexicon-pager">
+                  <button type="button" class="btn btn--ghost btn--sm" id="btn-lex-prev">Previous</button>
+                  <span class="lexicon-counter" id="lex-counter">1 / 9</span>
+                  <button type="button" class="btn btn--ghost btn--sm" id="btn-lex-next">Next</button>
+                </div>
+                <button type="button" class="btn btn--primary btn--sm" id="btn-lex-practice-linked">
+                  Try linked orbit
+                </button>
+              </div>
+            </article>
+
+            <div class="lexicon-shelf" id="lexicon-shelf" aria-label="Browse all lexicon entries"></div>
+          </div>
+        </section>
+
+        <!-- 5. Practice Screen -->
+        <section class="screen" id="screen-practice" data-screen="practice" aria-labelledby="practice-heading" hidden>
+          <div class="practice-layout">
+            <div class="section-intro">
+              <div>
+                <p class="eyebrow eyebrow--compact">Free Orbit Mode</p>
+                <h2 class="screen-title" id="practice-heading">Practice Orbits</h2>
+                <p class="section-subcopy">
+                  Train creative associations on extra 3- and 4-word constellations. Practice orbits never break your daily streak.
+                </p>
+              </div>
+              <button type="button" class="btn btn--primary" id="btn-random-practice">
+                Surprise Me
+              </button>
+            </div>
+
+            <div class="practice-grid" id="practice-grid"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>Orbia Prototype · Offline sample dataset · Progress saved locally on this device</p>
+      </footer>
+    </div>
+
+    <!-- Profile & Progress Dialog -->
+    <dialog class="stats-dialog" id="stats-dialog" aria-labelledby="stats-dialog-title">
+      <div class="stats-dialog__card">
+        <div class="stats-dialog__header">
+          <h2 id="stats-dialog-title">Your Orbit Profile</h2>
+          <button type="button" class="dialog-close" id="btn-close-stats" aria-label="Close progress summary">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="profile-banner">
+          <div class="profile-banner__left">
+            <div class="profile-banner__avatar" id="dialog-avatar">G</div>
+            <div style="min-width: 0;">
+              <div class="profile-banner__name" id="dialog-profile-name">Guest</div>
+              <div class="profile-banner__email" id="dialog-profile-email">Guest session · local progress</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-signout">Sign Out</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stats-tile">
+            <span class="stats-tile__value" id="dialog-streak">0</span>
+            <span class="stats-tile__label">Current Streak</span>
+          </div>
+          <div class="stats-tile">
+            <span class="stats-tile__value" id="dialog-longest">0</span>
+            <span class="stats-tile__label">Best Streak</span>
+          </div>
+          <div class="stats-tile">
+            <span class="stats-tile__value" id="dialog-total">0</span>
+            <span class="stats-tile__label">Orbits Completed</span>
+          </div>
+          <div class="stats-tile">
+            <span class="stats-tile__value" id="dialog-best-score">—</span>
+            <span class="stats-tile__label">Highest Score</span>
+          </div>
+        </div>
+
+        <p class="stats-dialog__note">
+          All progress, streaks, and saved Lexicon words are stored locally in your browser.
+        </p>
+
+        <div class="stats-dialog__actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-reset-progress">Reset local progress</button>
+          <button type="button" class="btn btn--primary btn--sm" id="btn-done-stats">Done</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="js/data.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/evaluator.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>

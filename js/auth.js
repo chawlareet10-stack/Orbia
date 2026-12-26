@@ -1,13 +1,7 @@
 /* =========================================================
-   Orbia — Authentication Adapter (Local Demo Implementation)
-   Designed with a clean async API so Supabase Auth can be
-   dropped in later without changing UI code:
-     - getSession()
-     - signIn({ email, password, remember })
-     - signUp({ name, email, password })
-     - continueAsGuest()
-     - requestPasswordReset(email)
-     - signOut()
+   Orbia — Authentication Adapter (Supabase Auth + Local Fallback)
+   Uses real Supabase Auth when js/supabase-client.js has your
+   publishable key; falls back to local demo accounts otherwise.
    ========================================================= */
 
 (function () {
@@ -15,6 +9,8 @@
 
   const SESSION_KEY = "orbia_session_v1";
   const ACCOUNTS_KEY = "orbia_demo_accounts_v1";
+
+  let cachedSession = null;
 
   function delay(ms) {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -40,27 +36,18 @@
   }
 
   function persistSession(session, remember) {
+    cachedSession = session;
     try {
       window.localStorage.removeItem(SESSION_KEY);
       window.sessionStorage.removeItem(SESSION_KEY);
-      const target = remember ? window.localStorage : window.sessionStorage;
-      target.setItem(SESSION_KEY, JSON.stringify(session));
+      if (session) {
+        const target = remember ? window.localStorage : window.sessionStorage;
+        target.setItem(SESSION_KEY, JSON.stringify(session));
+      }
     } catch {
       // Ignore storage restrictions
     }
     return session;
-  }
-
-  function getSession() {
-    try {
-      const rawLocal = window.localStorage.getItem(SESSION_KEY);
-      if (rawLocal) return JSON.parse(rawLocal);
-      const rawSession = window.sessionStorage.getItem(SESSION_KEY);
-      if (rawSession) return JSON.parse(rawSession);
-    } catch {
-      return null;
-    }
-    return null;
   }
 
   function getInitials(name) {
@@ -73,14 +60,99 @@
 
   function deriveNameFromEmail(email) {
     const local = String(email || "").split("@")[0] || "Explorer";
-    return local
-      .replace(/[._-]+/g, " ")
-      .replace(/\b\w/g, (ch) => ch.toUpperCase())
-      .trim() || "Explorer";
+    return (
+      local
+        .replace(/[._-]+/g, " ")
+        .replace(/\b\w/g, (ch) => ch.toUpperCase())
+        .trim() || "Explorer"
+    );
   }
 
-  // Lightweight non-cryptographic hash solely for local demo account checks.
-  // Replace with Supabase Auth (never store raw or client-hashed passwords in production).
+  function mapSupabaseUser(user) {
+    if (!user) return null;
+    const rawMetaName =
+      user.user_metadata && typeof user.user_metadata.display_name === "string"
+        ? user.user_metadata.display_name.trim()
+        : "";
+    const name = rawMetaName || deriveNameFromEmail(user.email);
+    return {
+      id: user.id,
+      name,
+      email: user.email || null,
+      initials: getInitials(name),
+      mode: "account",
+      provider: "supabase",
+      signedInAt: user.last_sign_in_at || new Date().toISOString()
+    };
+  }
+
+  function getSupabase() {
+    return window.Orbia.Supabase ? window.Orbia.Supabase.getClient() : null;
+  }
+
+  function getSession() {
+    if (cachedSession) return cachedSession;
+    try {
+      const rawLocal = window.localStorage.getItem(SESSION_KEY);
+      if (rawLocal) {
+        cachedSession = JSON.parse(rawLocal);
+        return cachedSession;
+      }
+      const rawSession = window.sessionStorage.getItem(SESSION_KEY);
+      if (rawSession) {
+        cachedSession = JSON.parse(rawSession);
+        return cachedSession;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  async function initSession() {
+    const sb = getSupabase();
+    if (!sb) return getSession();
+
+    try {
+      const { data, error } = await sb.auth.getUser();
+      if (!error && data && data.user) {
+        const session = mapSupabaseUser(data.user);
+        persistSession(session, true);
+        return session;
+      }
+      // If a real Supabase session is absent, keep guest mode if user chose it
+      const existing = getSession();
+      if (existing && existing.mode === "guest") return existing;
+      if (existing && existing.provider === "supabase") {
+        persistSession(null, true);
+        return null;
+      }
+      return existing;
+    } catch {
+      return getSession();
+    }
+  }
+
+  function onAuthChange(callback) {
+    const sb = getSupabase();
+    if (!sb) return null;
+    const { data } = sb.auth.onAuthStateChange((_event, sbSession) => {
+      if (sbSession && sbSession.user) {
+        const mapped = mapSupabaseUser(sbSession.user);
+        persistSession(mapped, true);
+        callback(mapped);
+      } else {
+        const existing = getSession();
+        if (!existing || existing.provider === "supabase") {
+          persistSession(null, true);
+          callback(null);
+        }
+      }
+    });
+    return data && data.subscription ? data.subscription : null;
+  }
+
+  // Lightweight non-cryptographic hash solely for offline demo accounts.
   function demoFingerprint(str) {
     let hash = 5381;
     for (let i = 0; i < str.length; i++) {
@@ -90,11 +162,50 @@
   }
 
   async function signUp({ name, email, password }) {
-    await delay(550);
     const normalizedEmail = String(email || "").trim().toLowerCase();
     const displayName = String(name || "").trim() || deriveNameFromEmail(normalizedEmail);
-    const accounts = loadAccounts();
+    const sb = getSupabase();
 
+    if (sb) {
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: {
+            data: { display_name: displayName }
+          }
+        });
+
+        if (error) {
+          const msg = error.message || "Could not create account.";
+          const isEmailErr = /email|already|registered/i.test(msg);
+          return {
+            ok: false,
+            field: isEmailErr ? "email" : "password",
+            error: msg
+          };
+        }
+
+        // Email confirmation may be required before a live session is issued
+        if (data && data.user && !data.session) {
+          return {
+            ok: false,
+            needsConfirmation: true,
+            error:
+              "Account created! Check your email inbox to verify your address, then sign in."
+          };
+        }
+
+        const session = persistSession(mapSupabaseUser(data.user), true);
+        return { ok: true, session };
+      } catch (err) {
+        return { ok: false, error: err.message || "Network error during sign up." };
+      }
+    }
+
+    // Local demo fallback
+    await delay(420);
+    const accounts = loadAccounts();
     if (accounts.some((acc) => acc.email === normalizedEmail)) {
       return {
         ok: false,
@@ -120,17 +231,44 @@
         email: account.email,
         initials: getInitials(account.name),
         mode: "account",
+        provider: "demo",
         signedInAt: new Date().toISOString()
       },
       true
     );
-
     return { ok: true, session };
   }
 
   async function signIn({ email, password, remember }) {
-    await delay(520);
     const normalizedEmail = String(email || "").trim().toLowerCase();
+    const sb = getSupabase();
+
+    if (sb) {
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({
+          email: normalizedEmail,
+          password
+        });
+
+        if (error) {
+          const msg = error.message || "Invalid email or password.";
+          const isEmailErr = /email|confirm/i.test(msg);
+          return {
+            ok: false,
+            field: isEmailErr ? "email" : "password",
+            error: msg
+          };
+        }
+
+        const session = persistSession(mapSupabaseUser(data.user), Boolean(remember));
+        return { ok: true, session };
+      } catch (err) {
+        return { ok: false, error: err.message || "Network error during sign in." };
+      }
+    }
+
+    // Local demo fallback
+    await delay(420);
     const accounts = loadAccounts();
     const match = accounts.find((acc) => acc.email === normalizedEmail);
 
@@ -157,16 +295,16 @@
         email: match.email,
         initials: getInitials(match.name),
         mode: "account",
+        provider: "demo",
         signedInAt: new Date().toISOString()
       },
       Boolean(remember)
     );
-
     return { ok: true, session };
   }
 
   async function continueAsGuest() {
-    await delay(260);
+    await delay(200);
     const session = persistSession(
       {
         id: "guest",
@@ -174,6 +312,7 @@
         email: null,
         initials: "G",
         mode: "guest",
+        provider: "guest",
         signedInAt: new Date().toISOString()
       },
       true
@@ -182,29 +321,51 @@
   }
 
   async function requestPasswordReset(email) {
-    await delay(460);
     const normalizedEmail = String(email || "").trim().toLowerCase();
     if (!normalizedEmail) {
       return { ok: false, error: "Enter your email address first." };
     }
-    // Simulated response — swap with supabase.auth.resetPasswordForEmail(email)
+
+    const sb = getSupabase();
+    if (sb) {
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sb.auth.resetPasswordForEmail(normalizedEmail, {
+          redirectTo
+        });
+        if (error) return { ok: false, error: error.message };
+        return {
+          ok: true,
+          message: `Password reset link sent to ${normalizedEmail}. Check your inbox.`
+        };
+      } catch (err) {
+        return { ok: false, error: err.message || "Could not send reset email." };
+      }
+    }
+
+    await delay(360);
     return {
       ok: true,
-      message: `Demo mode: if an account exists for ${normalizedEmail}, a reset link would be sent once Supabase is connected.`
+      message: `Demo mode: if an account exists for ${normalizedEmail}, a reset link will be sent once your Supabase publishable key is added.`
     };
   }
 
-  function signOut() {
-    try {
-      window.localStorage.removeItem(SESSION_KEY);
-      window.sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      // Ignore storage restrictions
+  async function signOut() {
+    const sb = getSupabase();
+    if (sb) {
+      try {
+        await sb.auth.signOut();
+      } catch {
+        // Ignore network errors while clearing local state
+      }
     }
+    persistSession(null, true);
   }
 
   window.Orbia.Auth = {
     getSession,
+    initSession,
+    onAuthChange,
     signIn,
     signUp,
     continueAsGuest,

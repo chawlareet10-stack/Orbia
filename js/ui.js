@@ -19,14 +19,15 @@
     return node;
   }
 
-  function updateNav(activeScreen, isDaily = true) {
+  function updateNav(activeScreen, isDaily = true, isLobby = false) {
     document.querySelectorAll(".nav-pill").forEach((pill) => {
       const route = pill.dataset.route;
       const inPlay = activeScreen === "game" || activeScreen === "results";
       const isMatch =
         route === activeScreen ||
-        (inPlay && isDaily && route === "home") ||
-        (inPlay && !isDaily && route === "practice");
+        (inPlay && isLobby && route === "arena") ||
+        (inPlay && !isLobby && isDaily && route === "home") ||
+        (inPlay && !isLobby && !isDaily && route === "practice");
       pill.classList.toggle("is-active", isMatch);
       if (isMatch) {
         pill.setAttribute("aria-current", "page");
@@ -44,7 +45,7 @@
         sec.hidden = !isTarget;
         sec.classList.toggle("is-active", isTarget);
       });
-      updateNav(screenId, navOptions.isDaily !== false);
+      updateNav(screenId, navOptions.isDaily !== false, Boolean(navOptions.isLobby));
       if (typeof onAfterSwap === "function") onAfterSwap();
       window.scrollTo({ top: 0, behavior: "instant" });
     };
@@ -72,7 +73,7 @@
     const isGuest = !currentSession || currentSession.mode === "guest";
     const profileEmail = isGuest
       ? "Guest session · local progress"
-      : currentSession.email || "Demo account";
+      : currentSession.email || (currentSession.provider === "supabase" ? "Supabase account" : "Demo account");
 
     const navAvatar = document.getElementById("nav-avatar-initials");
     if (navAvatar) navAvatar.textContent = initials;
@@ -288,7 +289,8 @@
       const node = el("div", "orbit-node");
       node.style.setProperty("--angle", `${deg}deg`);
 
-      const chip = el("span", "orbit-node__chip", word);
+      const chip = el("span", `orbit-node__chip orbit-node__chip--p${index % 4}`);
+      chip.appendChild(el("span", "orbit-node__label", word));
       node.appendChild(chip);
       spinner.appendChild(node);
     });
@@ -300,9 +302,16 @@
     poly.setAttribute("stroke-width", "1.2");
     connectors.prepend(poly);
 
-    // Reset stage states
+    // Reset stage & launch states
     const stage = document.getElementById("orbit-stage");
-    stage.classList.remove("is-warning", "is-urgent", "is-converging", "is-paused");
+    stage.classList.remove("is-warning", "is-urgent", "is-converging", "is-paused", "is-launching", "is-launch-miss");
+    stage.style.removeProperty("--launch-y");
+    stage.style.removeProperty("--launch-color");
+
+    const telemetry = document.getElementById("launch-telemetry");
+    if (telemetry) telemetry.hidden = true;
+
+    resetAtmosphereRail();
 
     const nudgeBanner = document.getElementById("nudge-banner");
     const nudgeBtn = document.getElementById("btn-nudge");
@@ -318,6 +327,269 @@
     input.value = "";
     input.disabled = false;
     document.getElementById("btn-submit-answer").disabled = false;
+  }
+
+  const ATMOSPHERE_ORDER = [
+    "troposphere",
+    "stratosphere",
+    "mesosphere",
+    "thermosphere",
+    "exosphere",
+    "deepspace"
+  ];
+
+  function getAtmosphereInfo(result) {
+    if (!result || result.isMiss || result.rarityPct === null) {
+      return {
+        key: null,
+        name: "Launchpad",
+        km: 0,
+        altLabel: "0 km",
+        pct: 0,
+        launchY: 8,
+        color: "#fb7185",
+        isMiss: true
+      };
+    }
+
+    const r = result.rarityPct;
+    if (r <= 2) {
+      const km = Math.round(1150 + (2 - Math.max(0.5, r)) * 420);
+      return { key: "deepspace", name: "Deep Space", km, altLabel: `${km.toLocaleString()} km`, pct: 98, screenPct: 68, durationMs: 3400, launchY: -268, color: "#f5d0fe", isMiss: false };
+    }
+    if (r <= 4) {
+      const km = Math.round(460 + (4 - r) * 240);
+      return { key: "exosphere", name: "Exosphere", km, altLabel: `${km.toLocaleString()} km`, pct: 82, screenPct: 60, durationMs: 2950, launchY: -228, color: "#f0abfc", isMiss: false };
+    }
+    if (r <= 8) {
+      const km = Math.round(110 + (8 - r) * 72);
+      return { key: "thermosphere", name: "Thermosphere", km, altLabel: `${km} km`, pct: 64, screenPct: 50, durationMs: 2550, launchY: -188, color: "#e879f9", isMiss: false };
+    }
+    if (r <= 15) {
+      const km = Math.round(52 + (15 - r) * 4.5);
+      return { key: "mesosphere", name: "Mesosphere", km, altLabel: `${km} km`, pct: 46, screenPct: 40, durationMs: 2100, launchY: -148, color: "#c084fc", isMiss: false };
+    }
+    if (r <= 26) {
+      const km = Math.round(14 + (26 - r) * 3.1);
+      return { key: "stratosphere", name: "Stratosphere", km, altLabel: `${km} km`, pct: 28, screenPct: 30, durationMs: 1700, launchY: -108, color: "#a78bfa", isMiss: false };
+    }
+    const km = Math.max(3, Math.round(12 - Math.min(9, (r - 26) * 0.32)));
+    return { key: "troposphere", name: "Troposphere", km, altLabel: `${km} km`, pct: 12, screenPct: 20, durationMs: 1350, launchY: -72, color: "#818cf8", isMiss: false };
+  }
+
+  function layerNameForKm(km) {
+    if (km <= 0) return "Launchpad";
+    if (km < 12) return "Troposphere";
+    if (km < 50) return "Stratosphere";
+    if (km < 85) return "Mesosphere";
+    if (km < 400) return "Thermosphere";
+    if (km < 1000) return "Exosphere";
+    return "Deep Space";
+  }
+
+  function colorForKm(km) {
+    if (km <= 0) return "#fb7185";
+    if (km < 12) return "#818cf8";
+    if (km < 50) return "#a78bfa";
+    if (km < 85) return "#c084fc";
+    if (km < 400) return "#e879f9";
+    if (km < 1000) return "#f0abfc";
+    return "#f5d0fe";
+  }
+
+  let launchRafId = 0;
+
+  function stopLaunchFlight() {
+    if (launchRafId) {
+      cancelAnimationFrame(launchRafId);
+      launchRafId = 0;
+    }
+    const overlay = document.getElementById("launch-overlay");
+    if (overlay) {
+      overlay.classList.remove("is-visible", "is-flying", "is-miss", "is-apex");
+      overlay.hidden = true;
+    }
+  }
+
+  function playLaunchFlight(result, onComplete) {
+    const info = getAtmosphereInfo(result);
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const overlay = document.getElementById("launch-overlay");
+    if (!overlay || reduced) {
+      if (typeof onComplete === "function") onComplete();
+      return info;
+    }
+
+    stopLaunchFlight();
+
+    const sky = document.getElementById("launch-sky");
+    const rocket = document.getElementById("launch-rocket");
+    const trail = document.getElementById("launch-rocket-trail");
+    const wordEl = document.getElementById("launch-hud-word");
+    const altEl = document.getElementById("launch-hud-alt");
+    const layerEl = document.getElementById("launch-hud-layer");
+    const gFill = document.getElementById("launch-gauge-fill");
+    const gPin = document.getElementById("launch-gauge-pin");
+    const skipBtn = document.getElementById("btn-launch-skip");
+
+    let finished = false;
+    const openedAt = performance.now();
+    const handleKey = (e) => {
+      if (e.repeat || performance.now() - openedAt < 220) return;
+      if (e.key === "Enter" || e.key === "Escape" || e.key === " ") {
+        e.preventDefault();
+        finishOnce();
+      }
+    };
+    const finishOnce = () => {
+      if (finished) return;
+      finished = true;
+      document.removeEventListener("keydown", handleKey);
+      overlay.classList.remove("is-visible");
+      window.setTimeout(() => {
+        stopLaunchFlight();
+        if (typeof onComplete === "function") onComplete();
+      }, 240);
+    };
+
+    const handleSkip = () => finishOnce();
+    overlay.onclick = handleSkip;
+    if (skipBtn) skipBtn.onclick = handleSkip;
+    document.addEventListener("keydown", handleKey);
+
+    if (wordEl) {
+      wordEl.textContent = info.isMiss
+        ? result.playerWord || "No lift"
+        : `“${result.playerWord}” · ~${result.rarityPct}% rarity`;
+    }
+    if (altEl) altEl.textContent = "0 km";
+    if (layerEl) layerEl.textContent = info.isMiss ? "Launchpad" : "Igniting…";
+
+    overlay.style.setProperty("--launch-color", info.color);
+    overlay.classList.toggle("is-miss", info.isMiss);
+    overlay.hidden = false;
+    requestAnimationFrame(() => overlay.classList.add("is-visible"));
+
+    if (info.isMiss) {
+      if (sky) sky.style.transform = "translate3d(0, -66.6667%, 0)";
+      if (rocket) rocket.style.transform = "translate3d(-50%, 0, 0)";
+      if (trail) trail.style.height = "0px";
+      if (gFill) gFill.style.height = "0%";
+      if (gPin) gPin.style.bottom = "0%";
+      window.setTimeout(finishOnce, 1050);
+      return info;
+    }
+
+    const totalMs = info.durationMs || 1800;
+    const flightMs = Math.max(850, totalMs - 480); // hold briefly at apex so user enjoys the altitude!
+    const targetPct = info.pct;
+    const targetKm = info.km;
+    const targetRisePx = Math.round((window.innerHeight * (info.screenPct || 35)) / 100);
+    const startSkyPct = -66.6667;
+    const endSkyPct = startSkyPct + (targetPct / 100) * 66.6667;
+
+    overlay.classList.add("is-flying");
+    const t0 = performance.now();
+
+    function step(now) {
+      if (finished) return;
+      const elapsed = now - t0;
+      const raw = Math.min(1, elapsed / flightMs);
+      // Smooth rocket acceleration then gentle zero-G deceleration into apex
+      const eased = 1 - Math.pow(1 - raw, 2.7);
+
+      const curKm = Math.round(targetKm * eased);
+      const curPct = targetPct * eased;
+      const curColor = colorForKm(curKm);
+      const curLayer = layerNameForKm(curKm);
+
+      if (sky) {
+        sky.style.transform = `translate3d(0, ${(startSkyPct + (endSkyPct - startSkyPct) * eased).toFixed(3)}%, 0)`;
+      }
+      if (rocket) {
+        const y = -Math.round(targetRisePx * eased);
+        rocket.style.transform = `translate3d(-50%, ${y}px, 0)`;
+      }
+      if (trail) {
+        const h = Math.round(40 + Math.min(260, targetRisePx * 0.52) * Math.sin(raw * Math.PI * 0.85));
+        trail.style.height = `${h}px`;
+      }
+      if (gFill) gFill.style.height = `${curPct.toFixed(1)}%`;
+      if (gPin) gPin.style.bottom = `${curPct.toFixed(1)}%`;
+      if (altEl) altEl.textContent = `↑ ${curKm.toLocaleString()} km`;
+      if (layerEl) layerEl.textContent = curLayer;
+      overlay.style.setProperty("--launch-color", curColor);
+
+      if (raw < 1) {
+        launchRafId = requestAnimationFrame(step);
+      } else {
+        launchRafId = 0;
+        overlay.classList.remove("is-flying");
+        overlay.classList.add("is-apex");
+        if (altEl) altEl.textContent = `↑ ${targetKm.toLocaleString()} km`;
+        if (layerEl) layerEl.textContent = info.name;
+        if (trail) trail.style.height = "56px";
+        window.setTimeout(finishOnce, 480);
+      }
+    }
+
+    launchRafId = requestAnimationFrame(step);
+    return info;
+  }
+
+  function resetAtmosphereRail() {
+    const fill = document.getElementById("atmo-rail-fill");
+    const pin = document.getElementById("atmo-astronaut-pin");
+    const readout = document.getElementById("atmo-rail-readout");
+    if (fill) fill.style.height = "0%";
+    if (pin) {
+      pin.style.bottom = "0%";
+      pin.style.setProperty("--atmo-pin-pct", "0%");
+    }
+    if (readout) readout.textContent = "0 km";
+    document.querySelectorAll("#atmo-layers .atmo-layer").forEach((item) => {
+      item.classList.remove("is-reached", "is-current");
+    });
+  }
+
+  function triggerAstronautLaunch(result) {
+    const info = getAtmosphereInfo(result);
+    const stage = document.getElementById("orbit-stage");
+    const telemetry = document.getElementById("launch-telemetry");
+    const altEl = document.getElementById("launch-telemetry-alt");
+    const layerEl = document.getElementById("launch-telemetry-layer");
+    const fill = document.getElementById("atmo-rail-fill");
+    const pin = document.getElementById("atmo-astronaut-pin");
+    const readout = document.getElementById("atmo-rail-readout");
+
+    if (stage) {
+      stage.style.setProperty("--launch-y", `${info.launchY}px`);
+      stage.style.setProperty("--launch-color", info.color);
+      stage.classList.toggle("is-launch-miss", info.isMiss);
+      stage.classList.add("is-launching");
+    }
+
+    if (telemetry && altEl && layerEl) {
+      altEl.textContent = info.isMiss ? "0 km" : `↑ ${info.altLabel}`;
+      layerEl.textContent = info.name;
+      telemetry.hidden = false;
+    }
+
+    if (fill) fill.style.height = `${info.pct}%`;
+    if (pin) {
+      pin.style.bottom = `${info.pct}%`;
+      pin.style.setProperty("--atmo-pin-pct", `${info.pct}%`);
+    }
+    if (readout) readout.textContent = info.altLabel;
+
+    const targetIdx = info.key ? ATMOSPHERE_ORDER.indexOf(info.key) : -1;
+    document.querySelectorAll("#atmo-layers .atmo-layer").forEach((item) => {
+      const idx = ATMOSPHERE_ORDER.indexOf(item.dataset.layer);
+      item.classList.toggle("is-reached", targetIdx >= 0 && idx <= targetIdx);
+      item.classList.toggle("is-current", targetIdx >= 0 && idx === targetIdx);
+    });
+
+    return info;
   }
 
   function updateTimerDisplay(secondsRemaining, totalSeconds) {
@@ -369,6 +641,20 @@
 
     document.getElementById("result-explanation").textContent = result.explanation;
     document.getElementById("rarity-summary").textContent = result.raritySummary;
+
+    const atmo = getAtmosphereInfo(result);
+    const altBanner = document.getElementById("result-altitude-banner");
+    const altDot = document.getElementById("result-altitude-dot");
+    const altText = document.getElementById("result-altitude-text");
+    if (altBanner && altDot && altText) {
+      altDot.style.background = atmo.color;
+      altDot.style.boxShadow = `0 0 12px ${atmo.color}`;
+      altText.textContent = atmo.isMiss
+        ? "Altitude reached: Launchpad · 0 km"
+        : `Astronaut reached: ${atmo.name} · ↑ ${atmo.altLabel}`;
+      altBanner.style.borderColor = `${atmo.color}66`;
+      altBanner.hidden = false;
+    }
 
     const fill = document.getElementById("rarity-meter-fill");
     const marker = document.getElementById("rarity-meter-marker");
@@ -546,6 +832,275 @@
     }, 2400);
   }
 
+  function updateArenaStatus(status) {
+    const pill = document.getElementById("arena-live-pill");
+    const label = document.getElementById("arena-live-label");
+    const notice = document.getElementById("arena-demo-notice");
+    const authNote = document.getElementById("auth-demo-note");
+    const isLive = status && status.mode === "live";
+
+    if (pill) pill.classList.toggle("is-live", isLive);
+    if (label) label.textContent = isLive ? "Live · Supabase" : "Local Demo Preview";
+    if (notice) notice.hidden = isLive;
+    if (authNote) {
+      authNote.textContent = isLive
+        ? "Powered by Supabase Auth — your profile, scores, and lobbies sync live."
+        : "Local demo mode — paste your Supabase publishable key in js/supabase-client.js to go live.";
+    }
+  }
+
+  function renderLeaderboard(rows, scope, session) {
+    const podium = document.getElementById("arena-podium");
+    const list = document.getElementById("arena-lb-list");
+    if (!podium || !list) return;
+
+    clearEl(podium);
+    clearEl(list);
+
+    if (!rows || rows.length === 0) {
+      list.appendChild(
+        el(
+          "div",
+          "arena-empty",
+          scope === "daily"
+            ? "No Daily Orbit scores recorded yet today. Be the first on the board!"
+            : scope === "lobby"
+              ? "No public lobby matches finished yet. Join or host a lobby to climb this board."
+              : "No ranked players yet. Complete an orbit to earn your spot!"
+        )
+      );
+      return;
+    }
+
+    const myId = session && session.mode !== "guest" ? session.id : null;
+    const scoreSuffix = scope === "alltime" ? " pts" : "";
+
+    // Top 3 podium
+    const topThree = rows.slice(0, 3);
+    topThree.forEach((row, idx) => {
+      const rank = idx + 1;
+      const card = el("div", `podium-card podium-card--${rank}`);
+      card.appendChild(el("span", "podium-rank", `#${rank} ${rank === 1 ? "Apex" : rank === 2 ? "Runner-Up" : "Third"}`));
+      card.appendChild(el("div", "podium-avatar", row.initials || "EX"));
+      card.appendChild(el("div", "podium-name", row.display_name || "Explorer"));
+      const val = scope === "alltime" ? row.total_score || row.score || 0 : row.score || 0;
+      card.appendChild(el("div", "podium-score", `${val}${scoreSuffix}`));
+      const metaText =
+        scope === "alltime"
+          ? `${row.total_completed || 0} orbits · ${row.current_streak || 0}d streak`
+          : `${row.tier || "Orbit"} · ${Number(row.time_used || 0).toFixed(1)}s`;
+      card.appendChild(el("div", "podium-meta", metaText));
+      podium.appendChild(card);
+    });
+
+    // Full ranked list
+    rows.forEach((row, idx) => {
+      const rank = idx + 1;
+      const isMe = Boolean(myId && row.user_id === myId);
+      const item = el("div", isMe ? "lb-row is-me" : "lb-row");
+
+      item.appendChild(el("span", "lb-row__rank", `#${rank}`));
+
+      const player = el("div", "lb-row__player");
+      player.appendChild(el("span", "lb-row__avatar", row.initials || "EX"));
+
+      const nameWrap = el("div", "lb-row__name-wrap");
+      const nameRow = el("div", "lb-row__name");
+      nameRow.appendChild(document.createTextNode(row.display_name || "Explorer"));
+      if (isMe) nameRow.appendChild(el("span", "you-tag", "You"));
+      nameWrap.appendChild(nameRow);
+
+      const subText =
+        scope === "alltime"
+          ? `Best ${row.best_score || 0} · ${row.total_completed || 0} played`
+          : `${row.mode === "lobby" ? "Lobby Match" : "Daily Orbit"} · ${row.tier || "Orbit"}`;
+      nameWrap.appendChild(el("span", "lb-row__sub", subText));
+      player.appendChild(nameWrap);
+      item.appendChild(player);
+
+      const metaText =
+        scope === "alltime"
+          ? `${row.current_streak || 0}d streak`
+          : `${Number(row.time_used || 0).toFixed(1)}s`;
+      item.appendChild(el("span", "lb-row__meta", metaText));
+
+      const scoreVal = scope === "alltime" ? row.total_score || row.score || 0 : row.score || 0;
+      item.appendChild(el("span", "lb-row__score", `${scoreVal}`));
+
+      list.appendChild(item);
+    });
+  }
+
+  function renderPublicLobbies(lobbies, session, searchText, handlers) {
+    const grid = document.getElementById("arena-lobby-grid");
+    if (!grid) return;
+    clearEl(grid);
+
+    const query = String(searchText || "").trim().toLowerCase();
+    const filtered = (lobbies || []).filter((lobby) => {
+      if (!query) return true;
+      return (
+        String(lobby.name || "").toLowerCase().includes(query) ||
+        String(lobby.code || "").toLowerCase().includes(query) ||
+        String(lobby.host_name || "").toLowerCase().includes(query)
+      );
+    });
+
+    if (filtered.length === 0) {
+      grid.appendChild(
+        el(
+          "div",
+          "arena-empty",
+          query
+            ? `No public lobbies match “${query}”. Try another code or create your own!`
+            : "No open public lobbies right now. Create one and invite other players!"
+        )
+      );
+      return;
+    }
+
+    const isGuest = !session || session.mode === "guest";
+
+    filtered.forEach((lobby) => {
+      const members = Array.isArray(lobby.members) ? lobby.members : [];
+      const puzzle = window.Orbia.Data.getPuzzleById(lobby.puzzle_id);
+      const isFull = members.length >= (lobby.max_players || 8);
+      const isMember = Boolean(!isGuest && members.some((m) => m.user_id === session.id));
+
+      const card = el("article", "lobby-card");
+
+      const top = el("div", "lobby-card__top");
+      top.appendChild(el("span", "lobby-code-badge", lobby.code));
+      const statusPill = el(
+        "span",
+        lobby.status === "in_progress" ? "lobby-status is-playing" : "lobby-status",
+        lobby.status === "in_progress" ? "In Round" : "Open"
+      );
+      top.appendChild(statusPill);
+      card.appendChild(top);
+
+      card.appendChild(el("h3", "lobby-card__title", lobby.name));
+      card.appendChild(
+        el(
+          "p",
+          "lobby-card__meta",
+          `Orbit #${puzzle.number}: ${puzzle.title} · Host: ${lobby.host_name || "Explorer"}`
+        )
+      );
+
+      const avatarRow = el("div", "lobby-card__avatars");
+      members.slice(0, 6).forEach((m) => {
+        const av = el("span", "mini-avatar", m.initials || "EX");
+        av.title = m.display_name || "Player";
+        avatarRow.appendChild(av);
+      });
+      if (members.length > 6) {
+        avatarRow.appendChild(el("span", "mini-avatar", `+${members.length - 6}`));
+      }
+      card.appendChild(avatarRow);
+
+      const foot = el("div", "lobby-card__foot");
+      foot.appendChild(
+        el("span", "lobby-card__meta", `${members.length} / ${lobby.max_players || 8} players`)
+      );
+
+      const btn = el(
+        "button",
+        isMember ? "btn btn--primary btn--sm" : "btn btn--ghost btn--sm",
+        isGuest ? "Sign in to join" : isMember ? "Enter Room" : isFull ? "Full" : "Join Lobby"
+      );
+      btn.type = "button";
+      btn.disabled = !isGuest && !isMember && isFull;
+      btn.addEventListener("click", () => {
+        if (isGuest) handlers.onRequireAuth();
+        else handlers.onJoin(lobby);
+      });
+      foot.appendChild(btn);
+
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderActiveLobby(lobby, session, handlers) {
+    const wrap = document.getElementById("arena-active-lobby");
+    if (!wrap) return;
+    clearEl(wrap);
+
+    if (!lobby) {
+      wrap.hidden = true;
+      return;
+    }
+
+    wrap.hidden = false;
+    const puzzle = window.Orbia.Data.getPuzzleById(lobby.puzzle_id);
+    const members = Array.isArray(lobby.members) ? lobby.members : [];
+    const card = el("div", "active-lobby-card");
+
+    const head = el("div", "active-lobby-head");
+    const headLeft = el("div");
+    headLeft.appendChild(el("p", "eyebrow eyebrow--compact", `Active Lobby · Code ${lobby.code}`));
+    headLeft.appendChild(el("h3", "lobby-card__title", lobby.name));
+    headLeft.appendChild(
+      el(
+        "p",
+        "lobby-card__meta",
+        `Orbit #${puzzle.number}: ${puzzle.title} (${puzzle.words.length} words · ${puzzle.difficulty})`
+      )
+    );
+    head.appendChild(headLeft);
+
+    const headRight = el("div", "arena-header__right");
+    const copyBtn = el("button", "btn btn--ghost btn--sm", `Copy Code (${lobby.code})`);
+    copyBtn.type = "button";
+    copyBtn.addEventListener("click", () => handlers.onCopyCode(lobby.code));
+    headRight.appendChild(copyBtn);
+
+    const leaveBtn = el("button", "btn btn--ghost btn--sm", "Leave");
+    leaveBtn.type = "button";
+    leaveBtn.addEventListener("click", () => handlers.onLeave(lobby));
+    headRight.appendChild(leaveBtn);
+
+    head.appendChild(headRight);
+    card.appendChild(head);
+
+    const memberGrid = el("div", "active-lobby-members");
+    const sortedMembers = [...members].sort((a, b) => (b.score || -1) - (a.score || -1));
+    sortedMembers.forEach((m) => {
+      const chip = el("div", "member-chip");
+      const left = el("div", "member-chip__left");
+      left.appendChild(el("span", "mini-avatar", m.initials || "EX"));
+      const nameLabel =
+        session && m.user_id === session.id ? `${m.display_name} (You)` : m.display_name;
+      left.appendChild(el("span", "member-chip__name", nameLabel));
+      chip.appendChild(left);
+
+      const isSubmitted = m.status === "submitted" && m.score !== null && m.score !== undefined;
+      const stateText = isSubmitted
+        ? `${m.score} pts`
+        : m.status === "playing"
+          ? "Playing…"
+          : "Ready";
+      chip.appendChild(
+        el("span", isSubmitted ? "member-chip__state is-submitted" : "member-chip__state", stateText)
+      );
+      memberGrid.appendChild(chip);
+    });
+    card.appendChild(memberGrid);
+
+    const actions = el("div", "active-lobby-actions");
+    actions.appendChild(
+      el("span", "lobby-card__meta", `${members.length} / ${lobby.max_players || 8} in room · Scores update live`)
+    );
+    const playBtn = el("button", "btn btn--primary", "Start Lobby Orbit →");
+    playBtn.type = "button";
+    playBtn.addEventListener("click", () => handlers.onPlayLobby(lobby, puzzle));
+    actions.appendChild(playBtn);
+    card.appendChild(actions);
+
+    wrap.appendChild(card);
+  }
+
   window.Orbia.UI = {
     showScreen,
     renderHeaderStats,
@@ -555,10 +1110,17 @@
     setFieldError,
     setButtonLoading,
     renderOrbitStage,
+    triggerAstronautLaunch,
+    playLaunchFlight,
+    stopLaunchFlight,
     updateTimerDisplay,
     renderResults,
     renderLexicon,
     renderPracticeGrid,
+    updateArenaStatus,
+    renderLeaderboard,
+    renderPublicLobbies,
+    renderActiveLobby,
     showToast
   };
 })();

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#060913" />
+    <meta name="theme-color" content="#07040d" />
     <meta
       name="description"
       content="Orbia is a daily word-association game that sharpens vocabulary and creative thinking in 20 seconds."
@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/orbit.css" />
     <link rel="stylesheet" href="css/screens.css" />
     <link rel="stylesheet" href="css/auth-home.css" />
+    <link rel="stylesheet" href="css/arena.css" />
   </head>
   <body>
     <div class="cosmic-bg" aria-hidden="true">
@@ -36,13 +37,14 @@
             <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="orbiaRingGrad" x1="4" y1="6" x2="32" y2="30" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#38BDF8" />
-                  <stop offset="100%" stop-color="#A78BFA" />
+                  <stop offset="0%" stop-color="#E9D5FF" />
+                  <stop offset="52%" stop-color="#A855F7" />
+                  <stop offset="100%" stop-color="#6D28D9" />
                 </linearGradient>
                 <radialGradient id="orbiaCoreGrad" cx="38%" cy="32%" r="70%">
-                  <stop offset="0%" stop-color="#E0F2FE" />
-                  <stop offset="45%" stop-color="#60A5FA" />
-                  <stop offset="100%" stop-color="#6D28D9" />
+                  <stop offset="0%" stop-color="#F5EEFF" />
+                  <stop offset="42%" stop-color="#C084FC" />
+                  <stop offset="100%" stop-color="#4C1D95" />
                 </radialGradient>
               </defs>
               <ellipse
@@ -56,7 +58,7 @@
                 stroke-opacity="0.9"
               />
               <circle cx="18" cy="18" r="6.2" fill="url(#orbiaCoreGrad)" />
-              <circle cx="30.2" cy="12.5" r="2.1" fill="#7DD3FC" />
+              <circle cx="30.2" cy="12.5" r="2.1" fill="#E9D5FF" />
             </svg>
           </span>
           <span class="brand__wordmark">Orbia</span>
@@ -71,6 +73,9 @@
           </button>
           <button type="button" class="nav-pill" data-nav="lexicon" data-route="lexicon">
             Lexicon
+          </button>
+          <button type="button" class="nav-pill" data-nav="arena" data-route="arena">
+            Arena
           </button>
         </nav>
 
@@ -125,15 +130,15 @@
                       stroke-width="1.9"
                     />
                     <circle cx="18" cy="18" r="6.4" fill="url(#orbiaCoreGrad)" />
-                    <circle cx="30.2" cy="12.5" r="2.2" fill="#7DD3FC" />
+                    <circle cx="30.2" cy="12.5" r="2.2" fill="#E9D5FF" />
                   </svg>
                 </span>
                 <span class="auth-brand__name">Orbia</span>
               </div>
 
               <h1 class="auth-heading" id="auth-title">
-                Your next idea<br />
-                <span class="text-gradient">starts here.</span>
+                Welcome,<br />
+                <span class="text-gradient">sign up to play</span>
               </h1>
 
               <p class="auth-subcopy">
@@ -364,8 +369,8 @@
                 Continue as Guest
               </button>
 
-              <p class="auth-demo-note">
-                Local demo mode — accounts stay in your browser until you connect Supabase.
+              <p class="auth-demo-note" id="auth-demo-note">
+                Create an account or sign in to appear on the live leaderboard and join public lobbies.
               </p>
             </div>
           </div>
@@ -506,6 +511,27 @@
               </article>
             </div>
 
+            <!-- Live Arena Banner (Leaderboard & Public Lobbies) -->
+            <div class="home-arena-banner">
+              <div class="home-arena-banner__copy">
+                <div class="home-arena-banner__title">
+                  <span>Orbia Arena</span>
+                  <span class="pill-tag pill-tag--accent">Live &amp; Lobbies</span>
+                </div>
+                <p class="home-arena-banner__sub">
+                  Climb the real-time leaderboard or jump into a public lobby with other players.
+                </p>
+              </div>
+              <div class="home-arena-banner__actions">
+                <button type="button" class="btn btn--ghost btn--sm" id="btn-home-lobbies">
+                  Public Lobbies
+                </button>
+                <button type="button" class="btn btn--primary btn--sm" id="btn-home-leaderboard">
+                  Leaderboard
+                </button>
+              </div>
+            </div>
+
             <!-- Secondary Progress Strip -->
             <div class="home-secondary" aria-label="Your orbit progress">
               <div class="home-stats">
@@ -569,27 +595,144 @@
 
             <div class="nudge-banner" id="nudge-banner" hidden></div>
 
-            <div class="orbit-stage" id="orbit-stage" role="region" aria-label="Orbiting word puzzle">
-              <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
-              <div class="orbit-ring orbit-ring--track" aria-hidden="true"></div>
-              <div class="orbit-ring orbit-ring--inner" aria-hidden="true"></div>
+            <div class="game-stage-row">
+              <div class="orbit-stage" id="orbit-stage" role="region" aria-label="Orbiting word puzzle">
+                <div class="orbit-nebula" aria-hidden="true"></div>
+                <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
+                <div class="orbit-ring orbit-ring--ecliptic" aria-hidden="true"></div>
+                <div class="orbit-ring orbit-ring--track" aria-hidden="true"></div>
+                <div class="orbit-ring orbit-ring--inner" aria-hidden="true"></div>
 
-              <div class="orbit-spinner" id="orbit-spinner">
-                <svg class="orbit-connectors" id="orbit-connectors" viewBox="0 0 400 400" aria-hidden="true"></svg>
-                <!-- Word nodes inserted safely via JS -->
-              </div>
-
-              <div class="timer-core" id="timer-core" aria-label="Time remaining">
-                <svg class="timer-ring" viewBox="0 0 140 140" aria-hidden="true">
-                  <circle class="timer-ring__bg" cx="70" cy="70" r="60" />
-                  <circle class="timer-ring__progress" id="timer-ring-progress" cx="70" cy="70" r="60" />
-                </svg>
-                <div class="timer-core__inner">
-                  <span class="timer-core__value" id="timer-value">20</span>
-                  <span class="timer-core__unit">SEC</span>
+                <div class="orbit-spinner" id="orbit-spinner">
+                  <svg class="orbit-connectors" id="orbit-connectors" viewBox="0 0 400 400" aria-hidden="true"></svg>
+                  <!-- Planet word nodes inserted safely via JS -->
                 </div>
+
+                <div class="timer-core" id="timer-core" aria-label="Time remaining">
+                  <svg class="timer-ring" viewBox="0 0 140 140" aria-hidden="true">
+                    <circle class="timer-ring__bg" cx="70" cy="70" r="60" />
+                    <circle class="timer-ring__progress" id="timer-ring-progress" cx="70" cy="70" r="60" />
+                  </svg>
+
+                  <div class="astronaut-wrap" id="astronaut-wrap" aria-hidden="true">
+                    <svg class="astronaut-svg" viewBox="0 0 80 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="astroSuitGrad" x1="22" y1="36" x2="58" y2="74" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FAF5FF" />
+                          <stop offset="55%" stop-color="#E2D8F7" />
+                          <stop offset="100%" stop-color="#B8A4E8" />
+                        </linearGradient>
+                        <linearGradient id="astroVisorGrad" x1="27" y1="16" x2="53" y2="36" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#1E1038" />
+                          <stop offset="55%" stop-color="#5B21B6" />
+                          <stop offset="100%" stop-color="#C084FC" />
+                        </linearGradient>
+                        <linearGradient id="astroFlameGrad" x1="40" y1="68" x2="40" y2="95" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FFFBEB" />
+                          <stop offset="35%" stop-color="#FDE047" />
+                          <stop offset="68%" stop-color="#E879F9" />
+                          <stop offset="100%" stop-color="#7C3AED" stop-opacity="0" />
+                        </linearGradient>
+                      </defs>
+
+                      <!-- Thruster exhaust flame (scales dramatically during launch) -->
+                      <g class="astro-flame">
+                        <ellipse cx="40" cy="80" rx="10" ry="14" fill="url(#astroFlameGrad)" />
+                        <ellipse cx="40" cy="76" rx="5.2" ry="8" fill="#FEF9C3" opacity="0.92" />
+                      </g>
+
+                      <!-- Oxygen backpack -->
+                      <rect x="20" y="39" width="40" height="23" rx="8" fill="#6D28D9" stroke="#C4B5FD" stroke-width="1.3" />
+                      <!-- Tiny antenna -->
+                      <line x1="52" y1="14" x2="56" y2="6" stroke="#D8B4FE" stroke-width="1.8" stroke-linecap="round" />
+                      <circle cx="56.5" cy="5.5" r="2.2" fill="#F0ABFC" />
+
+                      <!-- Floating arms -->
+                      <path d="M23 45C16 44 13 38 14 33" stroke="url(#astroSuitGrad)" stroke-width="7.5" stroke-linecap="round" />
+                      <path d="M57 45C64 44 67 38 66 33" stroke="url(#astroSuitGrad)" stroke-width="7.5" stroke-linecap="round" />
+                      <!-- Gloves -->
+                      <circle cx="14" cy="32.5" r="3.6" fill="#A855F7" />
+                      <circle cx="66" cy="32.5" r="3.6" fill="#A855F7" />
+
+                      <!-- Legs & boots -->
+                      <rect x="29" y="59" width="8.5" height="14" rx="4.2" fill="url(#astroSuitGrad)" />
+                      <rect x="42.5" y="59" width="8.5" height="14" rx="4.2" fill="url(#astroSuitGrad)" />
+                      <rect x="27.5" y="68" width="11" height="5.5" rx="2.7" fill="#581C87" />
+                      <rect x="41.5" y="68" width="11" height="5.5" rx="2.7" fill="#581C87" />
+
+                      <!-- Torso spacesuit -->
+                      <rect x="24" y="37" width="32" height="26" rx="11" fill="url(#astroSuitGrad)" stroke="#DDD6FE" stroke-width="1" />
+                      <!-- Chest mission control pack -->
+                      <rect x="33" y="44" width="14" height="10" rx="3" fill="#2E1065" stroke="#C084FC" stroke-width="1" />
+                      <circle cx="37" cy="49" r="1.6" fill="#F0ABFC" />
+                      <circle cx="43" cy="49" r="1.6" fill="#FDE047" />
+
+                      <!-- Helmet shell -->
+                      <circle cx="40" cy="24" r="17.5" fill="url(#astroSuitGrad)" stroke="#F5F3FF" stroke-width="1.2" />
+                      <!-- Glowing visor -->
+                      <rect x="27.5" y="14.5" width="25" height="19" rx="9.5" class="astro-visor" fill="url(#astroVisorGrad)" stroke="#E9D5FF" stroke-width="1.1" />
+                      <!-- Visor reflection & tiny star glint -->
+                      <path d="M32.5 19.5C34 17.6 36.8 17 39.2 17.4" stroke="rgba(255,255,255,0.72)" stroke-width="2" stroke-linecap="round" />
+                      <circle cx="46.5" cy="27" r="1.2" fill="#F5D0FE" opacity="0.9" />
+                      <circle cx="33.5" cy="28" r="0.9" fill="#FFFFFF" opacity="0.7" />
+                    </svg>
+                  </div>
+
+                  <div class="timer-core__pill">
+                    <span class="timer-core__value" id="timer-value">20</span>
+                    <span class="timer-core__unit">s</span>
+                  </div>
+                </div>
+
+                <div class="launch-telemetry" id="launch-telemetry" role="status" aria-live="polite" hidden>
+                  <span class="launch-telemetry__alt" id="launch-telemetry-alt">↑ 0 km</span>
+                  <span class="launch-telemetry__layer" id="launch-telemetry-layer">Launchpad</span>
+                </div>
+
+                <span class="sr-only" id="timer-live" aria-live="polite"></span>
               </div>
-              <span class="sr-only" id="timer-live" aria-live="polite"></span>
+
+              <!-- Atmospheric Altitude Rail (Krillion-inspired vertical layers) -->
+              <aside class="atmo-rail" id="atmo-rail" aria-label="Atmosphere altitude layers">
+                <div class="atmo-rail__header">
+                  <span class="atmo-rail__title">Altitude</span>
+                  <span class="atmo-rail__readout" id="atmo-rail-readout">0 km</span>
+                </div>
+                <div class="atmo-rail__track-wrap">
+                  <div class="atmo-rail__spine" aria-hidden="true">
+                    <div class="atmo-rail__fill" id="atmo-rail-fill"></div>
+                    <div class="atmo-rail__pin" id="atmo-astronaut-pin" title="Your astronaut">
+                      <span class="atmo-rail__pin-dot"></span>
+                    </div>
+                  </div>
+                  <ol class="atmo-layers" id="atmo-layers">
+                    <li class="atmo-layer" data-layer="deepspace">
+                      <span class="atmo-layer__name">Deep Space</span>
+                      <span class="atmo-layer__km">1,000+ km</span>
+                    </li>
+                    <li class="atmo-layer" data-layer="exosphere">
+                      <span class="atmo-layer__name">Exosphere</span>
+                      <span class="atmo-layer__km">400 km</span>
+                    </li>
+                    <li class="atmo-layer" data-layer="thermosphere">
+                      <span class="atmo-layer__name">Thermosphere</span>
+                      <span class="atmo-layer__km">85 km</span>
+                    </li>
+                    <li class="atmo-layer" data-layer="mesosphere">
+                      <span class="atmo-layer__name">Mesosphere</span>
+                      <span class="atmo-layer__km">50 km</span>
+                    </li>
+                    <li class="atmo-layer" data-layer="stratosphere">
+                      <span class="atmo-layer__name">Stratosphere</span>
+                      <span class="atmo-layer__km">12 km</span>
+                    </li>
+                    <li class="atmo-layer" data-layer="troposphere">
+                      <span class="atmo-layer__name">Troposphere</span>
+                      <span class="atmo-layer__km">0 km</span>
+                    </li>
+                  </ol>
+                </div>
+              </aside>
             </div>
 
             <form class="answer-panel" id="answer-form" autocomplete="off" novalidate>
@@ -674,6 +817,10 @@
                     <span>Clever</span>
                     <span>Rare Spark</span>
                   </div>
+                </div>
+                <div class="results-altitude-banner" id="result-altitude-banner" hidden>
+                  <span class="results-altitude-banner__dot" id="result-altitude-dot" aria-hidden="true"></span>
+                  <span class="results-altitude-banner__text" id="result-altitude-text">—</span>
                 </div>
                 <p class="rarity-footnote">
                   Estimated from Orbia’s curated starter dataset for this demo — not live player statistics.
@@ -824,12 +971,176 @@
             <div class="practice-grid" id="practice-grid"></div>
           </div>
         </section>
+
+        <!-- 6. Arena Screen — Separate Interface for Live Leaderboard & Public Lobbies -->
+        <section class="screen" id="screen-arena" data-screen="arena" aria-labelledby="arena-heading" hidden>
+          <div class="arena-layout">
+            <div class="arena-header">
+              <div>
+                <p class="eyebrow eyebrow--compact">Multiplayer Hub</p>
+                <h2 class="screen-title" id="arena-heading">Orbia Arena</h2>
+                <p class="section-subcopy">
+                  Compete on the live leaderboard or jump into open public lobbies with other explorers.
+                </p>
+              </div>
+              <div class="arena-header__right">
+                <span class="live-pill" id="arena-live-pill">
+                  <span class="live-pill__dot" aria-hidden="true"></span>
+                  <span id="arena-live-label">Local Demo Preview</span>
+                </span>
+                <button type="button" class="btn btn--ghost btn--sm" id="btn-arena-auth">
+                  Sign In / Sign Up
+                </button>
+              </div>
+            </div>
+
+            <div class="arena-notice" id="arena-demo-notice">
+              <span>
+                <strong>Preview Mode:</strong> Showing sample leaderboard &amp; lobby data locally. Paste your
+                <strong>publishable key</strong> in <code>js/supabase-client.js</code> and run
+                <code>supabase/schema.sql</code> to turn on live Supabase sync.
+              </span>
+            </div>
+
+            <div class="arena-toolbar">
+              <div class="arena-tabs" role="tablist" aria-label="Arena views">
+                <button
+                  type="button"
+                  class="arena-tab is-active"
+                  id="tab-arena-leaderboard"
+                  data-arena-tab="leaderboard"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="arena-panel-leaderboard"
+                >
+                  Live Leaderboard
+                </button>
+                <button
+                  type="button"
+                  class="arena-tab"
+                  id="tab-arena-lobbies"
+                  data-arena-tab="lobbies"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="arena-panel-lobbies"
+                >
+                  Public Lobbies
+                </button>
+              </div>
+
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-arena-refresh">
+                Refresh
+              </button>
+            </div>
+
+            <!-- Tab Panel 1: Live Leaderboard -->
+            <div class="arena-panel" id="arena-panel-leaderboard" role="tabpanel" aria-labelledby="tab-arena-leaderboard">
+              <div class="lb-controls">
+                <div class="filter-tabs" role="tablist" aria-label="Leaderboard scope">
+                  <button type="button" class="filter-tab is-active" data-lb-scope="daily" role="tab" aria-selected="true">Today</button>
+                  <button type="button" class="filter-tab" data-lb-scope="alltime" role="tab" aria-selected="false">All-Time</button>
+                  <button type="button" class="filter-tab" data-lb-scope="lobby" role="tab" aria-selected="false">Lobby Matches</button>
+                </div>
+                <button type="button" class="btn btn--primary btn--sm" id="btn-arena-play-daily">
+                  Play Daily Orbit
+                </button>
+              </div>
+
+              <div class="podium-grid" id="arena-podium" aria-label="Top 3 players"></div>
+
+              <div class="glass-card arena-card">
+                <div class="lb-list" id="arena-lb-list" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <!-- Tab Panel 2: Public Lobbies -->
+            <div class="arena-panel" id="arena-panel-lobbies" role="tabpanel" aria-labelledby="tab-arena-lobbies" hidden>
+              <div id="arena-active-lobby" hidden></div>
+
+              <div class="lobby-controls">
+                <input
+                  type="search"
+                  id="arena-lobby-search"
+                  class="text-input lobby-search"
+                  placeholder="Search lobbies by name, code, or host…"
+                  aria-label="Search public lobbies"
+                />
+                <form class="lobby-join-code" id="form-join-code" novalidate>
+                  <input
+                    type="text"
+                    id="input-lobby-code"
+                    class="text-input lobby-code-input"
+                    placeholder="CODE"
+                    maxlength="10"
+                    aria-label="Lobby room code"
+                  />
+                  <button type="submit" class="btn btn--ghost btn--sm">Join by Code</button>
+                </form>
+                <button type="button" class="btn btn--primary btn--sm" id="btn-open-create-lobby">
+                  + Create Lobby
+                </button>
+              </div>
+
+              <div class="lobby-grid" id="arena-lobby-grid" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer class="app-footer">
-        <p>Orbia Prototype · Offline sample dataset · Progress saved locally on this device</p>
+        <p id="app-footer-note">Orbia · Powered by Supabase Auth, Live Leaderboard &amp; Public Lobbies</p>
       </footer>
     </div>
+
+    <!-- Create Public Lobby Dialog -->
+    <dialog class="stats-dialog" id="create-lobby-dialog" aria-labelledby="create-lobby-title">
+      <div class="stats-dialog__card">
+        <div class="stats-dialog__header">
+          <h2 id="create-lobby-title">Create Public Lobby</h2>
+          <button type="button" class="dialog-close" id="btn-close-create-lobby" aria-label="Close create lobby dialog">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <form class="arena-dialog-form" id="form-create-lobby" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="lobby-name-input">Lobby name</label>
+            <input
+              id="lobby-name-input"
+              type="text"
+              class="text-input"
+              placeholder="e.g. Friday Night Orbit"
+              maxlength="48"
+              required
+            />
+            <p class="field-error" id="lobby-name-error" hidden></p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="lobby-puzzle-select">Choose Orbit puzzle</label>
+            <select id="lobby-puzzle-select" class="text-input"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="lobby-max-players">Max players</label>
+            <select id="lobby-max-players" class="text-input">
+              <option value="4">4 players</option>
+              <option value="6">6 players</option>
+              <option value="8" selected>8 players</option>
+              <option value="12">12 players</option>
+              <option value="16">16 players</option>
+            </select>
+          </div>
+
+          <div class="arena-dialog-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-cancel-create-lobby">Cancel</button>
+            <button type="submit" class="btn btn--primary btn--sm" id="btn-submit-create-lobby">Create Public Lobby</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
 
     <!-- Profile & Progress Dialog -->
     <dialog class="stats-dialog" id="stats-dialog" aria-labelledby="stats-dialog-title">
@@ -886,10 +1197,118 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+    <!-- Full-Screen Atmospheric Astronaut Launch Overlay -->
+    <div class="launch-overlay" id="launch-overlay" role="dialog" aria-modal="true" aria-label="Astronaut launch sequence" hidden>
+      <div class="launch-sky" id="launch-sky" aria-hidden="true">
+        <div class="launch-sky__band launch-sky__band--deepspace"><span>Deep Space · 1,000+ km</span></div>
+        <div class="launch-sky__band launch-sky__band--exosphere"><span>Exosphere · 400 km</span></div>
+        <div class="launch-sky__band launch-sky__band--thermosphere"><span>Thermosphere · 85 km</span></div>
+        <div class="launch-sky__band launch-sky__band--mesosphere"><span>Mesosphere · 50 km</span></div>
+        <div class="launch-sky__band launch-sky__band--stratosphere"><span>Stratosphere · 12 km</span></div>
+        <div class="launch-sky__band launch-sky__band--troposphere"><span>Troposphere · 0 km</span></div>
+      </div>
+
+      <div class="launch-streaks" id="launch-streaks" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- Launchpad horizon glow at the bottom -->
+      <div class="launch-pad" id="launch-pad" aria-hidden="true">
+        <div class="launch-pad__glow"></div>
+        <div class="launch-pad__line"></div>
+      </div>
+
+      <!-- Live HUD readout -->
+      <div class="launch-hud" id="launch-hud">
+        <div class="launch-hud__word" id="launch-hud-word">rhythm</div>
+        <div class="launch-hud__alt" id="launch-hud-alt">0 km</div>
+        <div class="launch-hud__layer" id="launch-hud-layer">Launchpad</div>
+      </div>
+
+      <!-- Compact right-side atmosphere progress track -->
+      <div class="launch-gauge" aria-hidden="true">
+        <div class="launch-gauge__track">
+          <div class="launch-gauge__fill" id="launch-gauge-fill"></div>
+          <div class="launch-gauge__pin" id="launch-gauge-pin"></div>
+        </div>
+        <div class="launch-gauge__labels">
+          <span>Space</span>
+          <span>Exo</span>
+          <span>Thermo</span>
+          <span>Meso</span>
+          <span>Strato</span>
+          <span>Tropo</span>
+        </div>
+      </div>
+
+      <!-- Flying Astronaut -->
+      <div class="launch-rocket" id="launch-rocket" aria-hidden="true">
+        <div class="launch-rocket__trail" id="launch-rocket-trail"></div>
+        <svg class="launch-rocket__svg" viewBox="0 0 80 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="launchSuitGrad" x1="22" y1="36" x2="58" y2="74" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FAF5FF" />
+              <stop offset="55%" stop-color="#E2D8F7" />
+              <stop offset="100%" stop-color="#B8A4E8" />
+            </linearGradient>
+            <linearGradient id="launchVisorGrad" x1="27" y1="16" x2="53" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E1038" />
+              <stop offset="55%" stop-color="#5B21B6" />
+              <stop offset="100%" stop-color="#C084FC" />
+            </linearGradient>
+            <linearGradient id="launchFlameGrad" x1="40" y1="68" x2="40" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="28%" stop-color="#FDE047" />
+              <stop offset="62%" stop-color="#E879F9" />
+              <stop offset="100%" stop-color="#7C3AED" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <g class="launch-flame">
+            <ellipse cx="40" cy="86" rx="13" ry="20" fill="url(#launchFlameGrad)" />
+            <ellipse cx="40" cy="80" rx="6.5" ry="11" fill="#FEF9C3" opacity="0.95" />
+          </g>
+
+          <rect x="20" y="39" width="40" height="23" rx="8" fill="#6D28D9" stroke="#C4B5FD" stroke-width="1.4" />
+          <line x1="52" y1="14" x2="56" y2="6" stroke="#D8B4FE" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="56.5" cy="5.5" r="2.2" fill="#F0ABFC" />
+
+          <path d="M23 45C16 44 13 38 14 33" stroke="url(#launchSuitGrad)" stroke-width="7.5" stroke-linecap="round" />
+          <path d="M57 45C64 44 67 38 66 33" stroke="url(#launchSuitGrad)" stroke-width="7.5" stroke-linecap="round" />
+          <circle cx="14" cy="32.5" r="3.6" fill="#A855F7" />
+          <circle cx="66" cy="32.5" r="3.6" fill="#A855F7" />
+
+          <rect x="29" y="59" width="8.5" height="14" rx="4.2" fill="url(#launchSuitGrad)" />
+          <rect x="42.5" y="59" width="8.5" height="14" rx="4.2" fill="url(#launchSuitGrad)" />
+          <rect x="27.5" y="68" width="11" height="5.5" rx="2.7" fill="#581C87" />
+          <rect x="41.5" y="68" width="11" height="5.5" rx="2.7" fill="#581C87" />
+
+          <rect x="24" y="37" width="32" height="26" rx="11" fill="url(#launchSuitGrad)" stroke="#DDD6FE" stroke-width="1" />
+          <rect x="33" y="44" width="14" height="10" rx="3" fill="#2E1065" stroke="#C084FC" stroke-width="1" />
+          <circle cx="37" cy="49" r="1.6" fill="#F0ABFC" />
+          <circle cx="43" cy="49" r="1.6" fill="#FDE047" />
+
+          <circle cx="40" cy="24" r="17.5" fill="url(#launchSuitGrad)" stroke="#F5F3FF" stroke-width="1.2" />
+          <rect x="27.5" y="14.5" width="25" height="19" rx="9.5" fill="url(#launchVisorGrad)" stroke="#E9D5FF" stroke-width="1.1" />
+          <path d="M32.5 19.5C34 17.6 36.8 17 39.2 17.4" stroke="rgba(255,255,255,0.78)" stroke-width="2" stroke-linecap="round" />
+          <circle cx="46.5" cy="27" r="1.2" fill="#F5D0FE" opacity="0.9" />
+          <circle cx="33.5" cy="28" r="0.9" fill="#FFFFFF" opacity="0.7" />
+        </svg>
+      </div>
+
+      <button type="button" class="launch-skip-hint" id="btn-launch-skip">
+        Tap or press Enter to view results
+      </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
     <script src="js/data.js" defer></script>
     <script src="js/storage.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/evaluator.js" defer></script>
+    <script src="js/arena.js" defer></script>
     <script src="js/ui.js" defer></script>
     <script src="js/app.js" defer></script>
   </body>

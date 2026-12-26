@@ -1,0 +1,1309 @@
+/* =========================================================
+   Orbia — Planetarium Orbit Stage, Astronaut Core & Atmosphere Rail
+   Purple & Obsidian Edition (Krillion-inspired vertical ascent)
+   ========================================================= */
+
+/* ---------- Landing Preview Orbit ---------- */
+.hero-orbit {
+  position: relative;
+  width: clamp(292px, 34vw, 396px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  --orbit-radius: clamp(114px, 13.4vw, 154px);
+}
+
+.hero-orbit__ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-orbit__ring--outer {
+  inset: 0;
+  border: 1px dashed rgba(196, 168, 255, 0.18);
+}
+
+.hero-orbit__ring--mid {
+  inset: 11%;
+  border: 1px solid rgba(168, 85, 247, 0.34);
+  box-shadow:
+    inset 0 0 46px rgba(192, 132, 252, 0.09),
+    0 0 40px rgba(124, 58, 237, 0.18);
+}
+
+.hero-orbit__ring--inner {
+  inset: 31%;
+  border: 1px solid rgba(216, 180, 254, 0.26);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.16), rgba(88, 28, 135, 0.06) 60%, transparent 76%);
+}
+
+.hero-orbit__core {
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(192, 132, 252, 0.42), rgba(16, 9, 28, 0.96) 68%);
+  border: 1px solid rgba(216, 180, 254, 0.46);
+  box-shadow:
+    0 0 38px rgba(168, 85, 247, 0.34),
+    0 0 72px rgba(124, 58, 237, 0.18),
+    inset 0 1px 0 rgba(250, 245, 255, 0.26);
+  animation: coreHaloPulse 5s ease-in-out infinite alternate;
+}
+
+.hero-orbit__core-label {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f3e8ff;
+  letter-spacing: 0.02em;
+}
+
+.hero-orbit__spinner {
+  position: absolute;
+  inset: 0;
+  animation: orbitSpin 38s linear infinite;
+}
+
+.hero-orbit__node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform:
+    rotate(var(--angle))
+    translateX(var(--orbit-radius))
+    rotate(calc(-1 * var(--angle)));
+  width: 0;
+  height: 0;
+}
+
+.hero-orbit__pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(155deg, rgba(28, 16, 48, 0.94), rgba(11, 6, 20, 0.96));
+  border: 1px solid rgba(216, 180, 254, 0.3);
+  box-shadow: var(--shadow-node);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: orbitCounterSpin 38s linear infinite;
+}
+
+/* ---------- Game Stage + Atmosphere Gauge Side-by-Side Row ---------- */
+.game-stage-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 178px;
+  align-items: center;
+  gap: clamp(16px, 3vw, 34px);
+}
+
+/* ---------- Live Gameplay Planetarium Orbit Stage ---------- */
+.orbit-stage {
+  position: relative;
+  width: clamp(316px, 52vw, 456px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  --orbit-radius: clamp(118px, 18.5vw, 166px);
+  --spin-duration: 38s;
+  --pulse-color: rgba(168, 85, 247, 0.42);
+  --ring-stroke: #c084fc;
+  --launch-y: -210px;
+  --launch-color: #c084fc;
+  overflow: visible;
+}
+
+.orbit-stage.is-warning {
+  --spin-duration: 24s;
+  --pulse-color: rgba(251, 191, 36, 0.44);
+  --ring-stroke: #fbbf24;
+}
+
+.orbit-stage.is-urgent {
+  --spin-duration: 15s;
+  --pulse-color: rgba(251, 113, 133, 0.5);
+  --ring-stroke: #fb7185;
+}
+
+/* Soft nebula aura behind the solar system */
+.orbit-nebula {
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 30%, rgba(168, 85, 247, 0.2), transparent 44%),
+    radial-gradient(circle at 72% 68%, rgba(217, 70, 239, 0.14), transparent 48%),
+    radial-gradient(circle at 50% 50%, rgba(76, 29, 149, 0.22), transparent 68%);
+  filter: blur(20px);
+  transition: opacity 420ms var(--ease-out), transform 600ms var(--ease-out);
+}
+
+.orbit-stage.is-launching .orbit-nebula {
+  opacity: 0.95;
+  transform: scale(1.16);
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: border-color 350ms var(--ease-out), box-shadow 350ms var(--ease-out), opacity 350ms var(--ease-out);
+}
+
+.orbit-ring--outer {
+  inset: 0;
+  border: 1px dashed rgba(216, 180, 254, 0.18);
+  animation: orbitSpin 86s linear infinite reverse;
+}
+
+.orbit-ring--ecliptic {
+  inset: 6%;
+  border: 1px solid rgba(232, 121, 249, 0.14);
+  transform: rotate(-18deg) scaleY(0.72);
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.08);
+}
+
+.orbit-ring--track {
+  inset: 12%;
+  border: 1.5px solid rgba(192, 132, 252, 0.36);
+  box-shadow:
+    inset 0 0 58px rgba(168, 85, 247, 0.12),
+    0 0 52px rgba(124, 58, 237, 0.2);
+}
+
+.orbit-stage.is-warning .orbit-ring--track {
+  border-color: rgba(251, 191, 36, 0.42);
+  box-shadow:
+    inset 0 0 48px rgba(251, 191, 36, 0.1),
+    0 0 46px rgba(251, 191, 36, 0.2);
+}
+
+.orbit-stage.is-urgent .orbit-ring--track {
+  border-color: rgba(251, 113, 133, 0.48);
+  box-shadow:
+    inset 0 0 52px rgba(251, 113, 133, 0.14),
+    0 0 54px rgba(251, 113, 133, 0.28);
+}
+
+.orbit-ring--inner {
+  inset: 31%;
+  border: 1px solid rgba(233, 213, 255, 0.24);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.18), rgba(88, 28, 135, 0.06) 56%, transparent 74%);
+}
+
+.orbit-connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.42;
+}
+
+.orbit-connectors line {
+  stroke: rgba(233, 213, 255, 0.24);
+}
+
+.orbit-connectors polygon {
+  fill: rgba(124, 58, 237, 0.06);
+  stroke: rgba(192, 132, 252, 0.34);
+}
+
+.orbit-spinner {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  animation: orbitSpin var(--spin-duration) linear infinite;
+  transition: transform 620ms var(--ease-out), opacity 460ms var(--ease-out);
+}
+
+.orbit-stage.is-paused .orbit-spinner,
+.orbit-stage.is-paused .orbit-node__chip {
+  animation-play-state: paused;
+}
+
+.orbit-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform:
+    rotate(var(--angle))
+    translateX(var(--orbit-radius))
+    rotate(calc(-1 * var(--angle)));
+  transition: transform 560ms var(--ease-spring), opacity 420ms var(--ease-out);
+}
+
+/* ---------- Planetary Word Nodes (4 Cosmic Archetypes) ---------- */
+.orbit-node__chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(86px, 11vw, 102px);
+  height: clamp(86px, 11vw, 102px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 1px solid rgba(250, 245, 255, 0.28);
+  user-select: none;
+  transform: translate(-50%, -50%);
+  animation: orbitCounterSpin var(--spin-duration) linear infinite;
+  transition:
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast),
+    scale var(--transition-fast);
+  overflow: visible;
+}
+
+/* Crisp frosted backing behind each planet's word for high readability */
+.orbit-node__label {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  max-width: 96%;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 5, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #faf5ff;
+  font-size: clamp(0.76rem, 1.3vw, 0.88rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* Planet 0: Ringed Amethyst Saturn */
+.orbit-node__chip--p0 {
+  background:
+    repeating-linear-gradient(
+      -18deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 7px,
+      transparent 7px,
+      transparent 16px
+    ),
+    radial-gradient(circle at 30% 24%, #f3e8ff 0%, #c084fc 28%, #6d28d9 64%, #241046 100%);
+  box-shadow:
+    inset -12px -14px 24px rgba(8, 3, 20, 0.72),
+    inset 6px 6px 14px rgba(255, 255, 255, 0.28),
+    0 12px 30px rgba(2, 0, 8, 0.72),
+    0 0 28px rgba(168, 85, 247, 0.34);
+}
+
+.orbit-node__chip--p0::before {
+  content: "";
+  position: absolute;
+  width: 146%;
+  height: 36%;
+  border-radius: 50%;
+  border: 3px solid rgba(233, 213, 255, 0.56);
+  border-top-color: rgba(233, 213, 255, 0.22);
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.44);
+  transform: rotate(-22deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Planet 1: Cratered Silver-Lilac Moon */
+.orbit-node__chip--p1 {
+  background:
+    radial-gradient(circle at 66% 32%, rgba(46, 16, 101, 0.36) 0 10%, transparent 11%),
+    radial-gradient(circle at 30% 66%, rgba(46, 16, 101, 0.28) 0 7.5%, transparent 8.5%),
+    radial-gradient(circle at 58% 72%, rgba(46, 16, 101, 0.22) 0 5%, transparent 6%),
+    radial-gradient(circle at 32% 26%, #ffffff 0%, #ddd6fe 28%, #8b5cf6 66%, #1e1038 100%);
+  box-shadow:
+    inset -12px -14px 22px rgba(9, 4, 22, 0.68),
+    inset 7px 6px 14px rgba(255, 255, 255, 0.34),
+    0 12px 30px rgba(2, 0, 8, 0.7),
+    0 0 26px rgba(196, 181, 253, 0.32);
+}
+
+/* Planet 2: Orchid Nebula Gas Giant */
+.orbit-node__chip--p2 {
+  background:
+    repeating-linear-gradient(
+      14deg,
+      rgba(253, 244, 255, 0.09) 0px,
+      rgba(253, 244, 255, 0.09) 8px,
+      rgba(112, 26, 117, 0.18) 8px,
+      rgba(112, 26, 117, 0.18) 18px
+    ),
+    radial-gradient(circle at 30% 24%, #fae8ff 0%, #e879f9 26%, #86198f 62%, #1d0728 100%);
+  box-shadow:
+    inset -13px -15px 26px rgba(10, 2, 18, 0.76),
+    inset 6px 6px 16px rgba(255, 255, 255, 0.28),
+    0 12px 30px rgba(2, 0, 8, 0.72),
+    0 0 30px rgba(217, 70, 239, 0.34);
+}
+
+/* Planet 3: Midnight Indigo Ice World with Tiny Orbiting Moonlet */
+.orbit-node__chip--p3 {
+  background:
+    radial-gradient(circle at 28% 24%, #e0e7ff 0%, #a78bfa 28%, #4c1d95 62%, #14082c 100%);
+  box-shadow:
+    inset -12px -14px 24px rgba(5, 2, 18, 0.78),
+    inset 7px 6px 14px rgba(238, 242, 255, 0.3),
+    0 12px 30px rgba(2, 0, 8, 0.72),
+    0 0 28px rgba(129, 140, 248, 0.34);
+}
+
+.orbit-node__chip--p3::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: -8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #c4b5fd 60%, #4c1d95);
+  box-shadow: 0 0 12px rgba(216, 180, 254, 0.78);
+  pointer-events: none;
+}
+
+.orbit-node__chip:hover {
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset -10px -12px 20px rgba(8, 3, 20, 0.62),
+    0 16px 38px rgba(2, 0, 8, 0.78),
+    0 0 38px rgba(192, 132, 252, 0.56);
+  scale: 1.07;
+}
+
+/* ---------- Central Capsule with Cute Astronaut + Countdown Ring ---------- */
+.timer-core {
+  position: relative;
+  z-index: 4;
+  width: clamp(128px, 19vw, 152px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(168, 85, 247, 0.3), rgba(22, 11, 44, 0.94) 64%, rgba(7, 4, 15, 0.98) 100%);
+  border: 1px solid rgba(233, 213, 255, 0.28);
+  box-shadow:
+    0 20px 54px rgba(2, 0, 8, 0.78),
+    0 0 46px var(--pulse-color),
+    inset 0 1px 0 rgba(250, 245, 255, 0.22);
+  transition: box-shadow 320ms var(--ease-out), transform 380ms var(--ease-spring);
+}
+
+.timer-ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.timer-ring__bg {
+  fill: none;
+  stroke: rgba(196, 168, 255, 0.14);
+  stroke-width: 5.5;
+}
+
+.timer-ring__progress {
+  fill: none;
+  stroke: var(--ring-stroke);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 376.99;
+  stroke-dashoffset: 0;
+  transition: stroke 260ms var(--ease-out);
+  filter: drop-shadow(0 0 10px var(--pulse-color));
+}
+
+/* Astronaut positioned prominently in the heart of the ring */
+.astronaut-wrap {
+  position: relative;
+  z-index: 2;
+  width: clamp(68px, 10vw, 84px);
+  height: clamp(82px, 12vw, 100px);
+  margin-top: -12px;
+  display: grid;
+  place-items: center;
+  animation: astroFloat 3.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 8px 18px rgba(10, 4, 24, 0.66));
+  transition: transform 950ms cubic-bezier(0.16, 1, 0.3, 1), opacity 600ms var(--ease-out);
+}
+
+.astronaut-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.astro-flame {
+  transform-origin: 40px 70px;
+  animation: flameIdle 0.48s ease-in-out infinite alternate;
+  opacity: 0.72;
+  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+}
+
+.orbit-stage.is-warning .astro-flame {
+  opacity: 0.92;
+  transform: scale(1.18, 1.35);
+}
+
+.orbit-stage.is-urgent .astronaut-wrap {
+  animation: astroUrgentRumble 0.22s linear infinite alternate;
+}
+
+.orbit-stage.is-urgent .astro-flame {
+  opacity: 1;
+  transform: scale(1.32, 1.65);
+}
+
+.orbit-stage.is-urgent .timer-core {
+  animation: urgentPulse 1s ease-in-out infinite;
+}
+
+/* Compact high-contrast timer pill tucked right beneath astronaut boots */
+.timer-core__pill {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 6, 24, 0.95);
+  border: 1px solid rgba(216, 180, 254, 0.42);
+  box-shadow: 0 6px 18px rgba(2, 0, 8, 0.72), 0 0 16px var(--pulse-color);
+  line-height: 1.1;
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+}
+
+.timer-core__value {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.orbit-stage.is-warning .timer-core__value {
+  color: #fde68a;
+}
+
+.orbit-stage.is-urgent .timer-core__value {
+  color: #fda4af;
+}
+
+.timer-core__unit {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* ---------- Dramatic Rocket Launch Sequence on Submit ---------- */
+.orbit-stage.is-converging .orbit-node {
+  transform:
+    rotate(var(--angle))
+    translateX(44px)
+    rotate(calc(-1 * var(--angle)))
+    scale(0.58);
+  opacity: 0;
+}
+
+.orbit-stage.is-converging .timer-core__pill {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.8);
+}
+
+.orbit-stage.is-launching .astronaut-wrap {
+  animation: none;
+  transform: translateY(var(--launch-y)) scale(0.92);
+  filter:
+    drop-shadow(0 0 22px var(--launch-color))
+    drop-shadow(0 18px 34px rgba(192, 132, 252, 0.55));
+}
+
+.orbit-stage.is-launching .astro-flame {
+  opacity: 1;
+  animation: flameBlast 0.14s linear infinite alternate;
+}
+
+.orbit-stage.is-launching.is-launch-miss .astronaut-wrap {
+  animation: astroWobble 0.65s ease-in-out;
+  transform: translateY(8px) rotate(-10deg);
+}
+
+.orbit-stage.is-launching.is-launch-miss .astro-flame {
+  opacity: 0.25;
+  transform: scale(0.6, 0.5);
+  animation: none;
+}
+
+.orbit-stage.is-converging .timer-core {
+  box-shadow:
+    0 0 72px var(--launch-color),
+    0 0 112px rgba(168, 85, 247, 0.42);
+}
+
+/* Floating launch altitude callout */
+.launch-telemetry {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 6, 26, 0.94);
+  border: 1px solid var(--launch-color);
+  box-shadow: 0 14px 36px rgba(2, 0, 8, 0.78), 0 0 28px var(--launch-color);
+  white-space: nowrap;
+  animation: telemetryPop 320ms var(--ease-spring);
+}
+
+.launch-telemetry[hidden] {
+  display: none !important;
+}
+
+.launch-telemetry__alt {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #faf5ff;
+}
+
+.launch-telemetry__layer {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--launch-color);
+}
+
+/* ---------- Krillion-Inspired Vertical Atmosphere Altitude Rail ---------- */
+.atmo-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(12, 5, 24, 0.9) 0%,
+      rgba(36, 14, 68, 0.78) 28%,
+      rgba(67, 24, 118, 0.62) 60%,
+      rgba(22, 16, 42, 0.82) 100%
+    );
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.atmo-rail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(216, 180, 254, 0.14);
+}
+
+.atmo-rail__title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #d8b4fe;
+}
+
+.atmo-rail__readout {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: #faf5ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.atmo-rail__track-wrap {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  min-height: 238px;
+}
+
+.atmo-rail__spine {
+  position: relative;
+  width: 8px;
+  margin: 4px auto;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    180deg,
+    #f5d0fe 0%,
+    #e879f9 18%,
+    #c084fc 38%,
+    #8b5cf6 60%,
+    #6366f1 80%,
+    #312e81 100%
+  );
+  opacity: 0.9;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.4);
+}
+
+.atmo-rail__fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0%;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 12px rgba(245, 208, 254, 0.85);
+  transition: height 1050ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atmo-rail__pin {
+  position: absolute;
+  left: 50%;
+  bottom: 0%;
+  transform: translate(-50%, 50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #faf5ff;
+  border: 2.5px solid #7c3aed;
+  box-shadow: 0 0 14px rgba(233, 213, 255, 0.95), 0 0 24px rgba(168, 85, 247, 0.65);
+  transition: bottom 1050ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms var(--ease-spring);
+  display: grid;
+  place-items: center;
+}
+
+.atmo-rail__pin-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #9333ea;
+}
+
+.atmo-layers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atmo-layer {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  padding: 3px 6px;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+  transition: background-color 300ms var(--ease-out), border-color 300ms var(--ease-out), opacity 300ms var(--ease-out);
+  opacity: 0.62;
+}
+
+.atmo-layer__name {
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.atmo-layer__km {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.atmo-layer.is-reached {
+  opacity: 0.92;
+  background: rgba(192, 132, 252, 0.08);
+}
+
+.atmo-layer.is-current {
+  opacity: 1;
+  background: rgba(168, 85, 247, 0.22);
+  border-left-color: #f0abfc;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
+}
+
+.atmo-layer.is-current .atmo-layer__name {
+  color: #faf5ff;
+}
+
+/* ---------- Animations ---------- */
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitCounterSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+@keyframes coreHaloPulse {
+  from {
+    box-shadow:
+      0 0 32px rgba(168, 85, 247, 0.28),
+      0 0 64px rgba(124, 58, 237, 0.14),
+      inset 0 1px 0 rgba(250, 245, 255, 0.24);
+  }
+  to {
+    box-shadow:
+      0 0 46px rgba(192, 132, 252, 0.46),
+      0 0 84px rgba(124, 58, 237, 0.24),
+      inset 0 1px 0 rgba(250, 245, 255, 0.32);
+  }
+}
+
+@keyframes astroFloat {
+  from { transform: translateY(3px) rotate(-3deg); }
+  to { transform: translateY(-5px) rotate(3deg); }
+}
+
+@keyframes flameIdle {
+  from { transform: scale(0.9, 0.82); opacity: 0.58; }
+  to { transform: scale(1.06, 1.08); opacity: 0.84; }
+}
+
+@keyframes flameBlast {
+  from { transform: scale(1.35, 1.85); }
+  to { transform: scale(1.72, 2.65); }
+}
+
+@keyframes astroUrgentRumble {
+  from { transform: translate(-1.5px, 0) rotate(-2deg); }
+  to { transform: translate(1.5px, -1px) rotate(2deg); }
+}
+
+@keyframes astroWobble {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(6px) rotate(-14deg); }
+  65% { transform: translateY(8px) rotate(10deg); }
+}
+
+@keyframes telemetryPop {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes urgentPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+/* ---------- Responsive: Compact Horizontal Atmosphere Bar on Tablets / Phones ---------- */
+@media (max-width: 780px) {
+  .game-stage-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .atmo-rail {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 12px 14px;
+  }
+
+  .atmo-rail__track-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 8px;
+  }
+
+  .atmo-rail__spine {
+    width: 100%;
+    height: 8px;
+    margin: 4px 0;
+    background: linear-gradient(
+      90deg,
+      #312e81 0%,
+      #6366f1 20%,
+      #8b5cf6 40%,
+      #c084fc 62%,
+      #e879f9 82%,
+      #f5d0fe 100%
+    );
+  }
+
+  .atmo-rail__fill {
+    display: none;
+  }
+
+  .atmo-rail__pin {
+    bottom: auto;
+    top: 50%;
+    left: var(--atmo-pin-pct, 0%);
+    transform: translate(-50%, -50%);
+    transition: left 1050ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .atmo-layers {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .atmo-layer {
+    padding: 2px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    align-items: center;
+    text-align: center;
+  }
+
+  .atmo-layer__name {
+    font-size: 0.58rem;
+  }
+
+  .atmo-layer__km {
+    display: none;
+  }
+
+  .atmo-layer.is-current {
+    border-bottom-color: #f0abfc;
+  }
+}
+
+@media (max-width: 440px) {
+  .hero-orbit {
+    width: min(296px, calc(100vw - 32px));
+    --orbit-radius: 112px;
+  }
+
+  .hero-orbit__core {
+    width: 72px;
+    height: 72px;
+  }
+
+  .hero-orbit__pill {
+    padding: 8px 14px;
+    font-size: 0.84rem;
+  }
+
+  .orbit-stage {
+    width: min(322px, calc(100vw - 24px));
+    --orbit-radius: 120px;
+  }
+
+  .orbit-node__chip {
+    width: 76px;
+    height: 76px;
+  }
+
+  .orbit-node__label {
+    font-size: 0.72rem;
+    padding: 2px 7px;
+  }
+
+  .timer-core {
+    width: 112px;
+  }
+
+  .astronaut-wrap {
+    width: 60px;
+    height: 72px;
+  }
+}
+
+/* =========================================================
+   Full-Screen Atmospheric Astronaut Launch Flight Overlay
+   ========================================================= */
+.launch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  background: #050308;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out);
+  --launch-color: #c084fc;
+}
+
+.launch-overlay.is-visible {
+  opacity: 1;
+}
+
+.launch-overlay[hidden] {
+  display: none !important;
+}
+
+/* Tall vertical stacked atmosphere canvas that pans smoothly downward as astronaut climbs UP */
+.launch-sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 300vh;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, -66.6667%, 0);
+  will-change: transform;
+  background:
+    linear-gradient(
+      180deg,
+      #020105 0%,
+      #0d051a 16%,
+      #220c45 34%,
+      #46187b 52%,
+      #2e1a66 72%,
+      #1a143a 88%,
+      #0f0c24 100%
+    );
+}
+
+.launch-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.6px 1.6px at 14% 8%, rgba(255, 255, 255, 0.95), transparent),
+    radial-gradient(1.8px 1.8px at 32% 14%, rgba(245, 208, 254, 0.9), transparent),
+    radial-gradient(1.4px 1.4px at 78% 11%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 62% 24%, rgba(216, 180, 254, 0.8), transparent),
+    radial-gradient(1.4px 1.4px at 22% 33%, rgba(255, 255, 255, 0.72), transparent),
+    radial-gradient(1.6px 1.6px at 84% 38%, rgba(232, 121, 249, 0.78), transparent),
+    radial-gradient(1.2px 1.2px at 45% 47%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 72% 62%, rgba(196, 181, 253, 0.55), transparent),
+    radial-gradient(1.2px 1.2px at 18% 76%, rgba(255, 255, 255, 0.38), transparent),
+    radial-gradient(1.2px 1.2px at 88% 82%, rgba(216, 180, 254, 0.34), transparent);
+  background-size: 420px 520px;
+}
+
+.launch-sky__band {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 18px clamp(18px, 4vw, 48px);
+  border-bottom: 1px dashed rgba(233, 213, 255, 0.22);
+}
+
+.launch-sky__band span {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(243, 232, 255, 0.68);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 5, 22, 0.44);
+  border: 1px solid rgba(216, 180, 254, 0.18);
+}
+
+/* Rushing vertical speed streaks during flight */
+.launch-streaks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out);
+}
+
+.launch-overlay.is-flying .launch-streaks {
+  opacity: 1;
+}
+
+.launch-streaks span {
+  position: absolute;
+  top: -120px;
+  width: 2px;
+  height: 92px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, rgba(245, 208, 254, 0.7), rgba(168, 85, 247, 0.18), transparent);
+  animation: streakDrop 0.65s linear infinite;
+}
+
+.launch-streaks span:nth-child(1)  { left: 8%;  animation-duration: 0.52s; animation-delay: -0.1s; height: 110px; }
+.launch-streaks span:nth-child(2)  { left: 17%; animation-duration: 0.74s; animation-delay: -0.4s; height: 74px; }
+.launch-streaks span:nth-child(3)  { left: 26%; animation-duration: 0.48s; animation-delay: -0.2s; height: 120px; }
+.launch-streaks span:nth-child(4)  { left: 37%; animation-duration: 0.66s; animation-delay: -0.5s; }
+.launch-streaks span:nth-child(5)  { left: 46%; animation-duration: 0.44s; animation-delay: -0.15s; height: 130px; }
+.launch-streaks span:nth-child(6)  { left: 56%; animation-duration: 0.6s;  animation-delay: -0.35s; }
+.launch-streaks span:nth-child(7)  { left: 67%; animation-duration: 0.5s;  animation-delay: -0.25s; height: 105px; }
+.launch-streaks span:nth-child(8)  { left: 76%; animation-duration: 0.7s;  animation-delay: -0.05s; height: 80px; }
+.launch-streaks span:nth-child(9)  { left: 86%; animation-duration: 0.54s; animation-delay: -0.3s; height: 115px; }
+.launch-streaks span:nth-child(10) { left: 93%; animation-duration: 0.62s; animation-delay: -0.45s; }
+
+/* Launchpad horizon glow at bottom */
+.launch-pad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  pointer-events: none;
+  transition: transform 900ms var(--ease-out), opacity 900ms var(--ease-out);
+}
+
+.launch-overlay.is-flying .launch-pad {
+  transform: translateY(100%);
+  opacity: 0.25;
+}
+
+.launch-pad__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -44px;
+  width: min(72vw, 560px);
+  height: 120px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(233, 213, 255, 0.44), rgba(168, 85, 247, 0.22) 48%, transparent 74%);
+  filter: blur(18px);
+}
+
+.launch-pad__line {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.55), transparent);
+}
+
+/* Top-center live telemetry HUD */
+.launch-hud {
+  position: absolute;
+  top: max(28px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 14px 28px;
+  border-radius: var(--radius-lg);
+  background: rgba(10, 5, 22, 0.62);
+  border: 1px solid color-mix(in srgb, var(--launch-color) 55%, transparent);
+  box-shadow: 0 18px 46px rgba(2, 0, 8, 0.7), 0 0 36px color-mix(in srgb, var(--launch-color) 32%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  min-width: min(300px, calc(100vw - 48px));
+}
+
+.launch-hud__word {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.launch-hud__alt {
+  font-family: var(--font-mono);
+  font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+  font-weight: 850;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #faf5ff;
+  text-shadow: 0 0 28px var(--launch-color);
+}
+
+.launch-hud__layer {
+  font-size: 0.88rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--launch-color);
+}
+
+/* Right-side compact flight progress gauge */
+.launch-gauge {
+  position: absolute;
+  right: clamp(16px, 3vw, 36px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 5, 22, 0.62);
+  border: 1px solid rgba(216, 180, 254, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.launch-gauge__track {
+  position: relative;
+  width: 8px;
+  height: min(46vh, 300px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f5d0fe 0%, #e879f9 20%, #c084fc 40%, #8b5cf6 60%, #6366f1 80%, #312e81 100%);
+}
+
+.launch-gauge__fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 12px #f5d0fe;
+}
+
+.launch-gauge__pin {
+  position: absolute;
+  left: 50%;
+  bottom: 0%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #faf5ff;
+  border: 3px solid #7c3aed;
+  transform: translate(-50%, 50%);
+  box-shadow: 0 0 16px #f5d0fe;
+}
+
+.launch-gauge__labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: rgba(233, 213, 255, 0.78);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* The Flying Astronaut Rocket */
+.launch-rocket {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  width: clamp(84px, 12vw, 114px);
+  height: clamp(114px, 16vw, 154px);
+  transform: translate3d(-50%, 0, 0);
+  z-index: 5;
+  will-change: transform;
+  filter: drop-shadow(0 0 28px var(--launch-color)) drop-shadow(0 18px 34px rgba(124, 58, 237, 0.55));
+}
+
+.launch-rocket__svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.launch-rocket__trail {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 18px;
+  height: 0px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(254, 249, 195, 0.9), rgba(232, 121, 249, 0.65) 38%, rgba(124, 58, 237, 0.22) 72%, transparent 100%);
+  filter: blur(5px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.launch-flame {
+  transform-origin: 40px 72px;
+  animation: flameBlast 0.12s linear infinite alternate;
+}
+
+.launch-overlay.is-miss .launch-flame {
+  opacity: 0.24;
+  animation: none;
+  transform: scale(0.6, 0.45);
+}
+
+.launch-overlay.is-miss .launch-rocket {
+  animation: astroWobble 0.7s ease-in-out;
+  filter: drop-shadow(0 0 18px rgba(251, 113, 133, 0.4));
+}
+
+.launch-overlay.is-apex .launch-rocket {
+  animation: apexCelebrate 0.55s ease-out;
+}
+
+.launch-skip-hint {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  border: 0;
+  background: rgba(16, 10, 28, 0.58);
+  border: 1px solid rgba(216, 180, 254, 0.22);
+  color: rgba(233, 213, 255, 0.78);
+  font-size: 0.76rem;
+  font-weight: 550;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.launch-skip-hint:hover {
+  color: #faf5ff;
+  border-color: rgba(216, 180, 254, 0.52);
+}
+
+@keyframes streakDrop {
+  from { transform: translateY(-120px); opacity: 0; }
+  20% { opacity: 0.9; }
+  85% { opacity: 0.75; }
+  to { transform: translateY(115vh); opacity: 0; }
+}
+
+@keyframes apexCelebrate {
+  0% { scale: 1; }
+  50% { scale: 1.1; }
+  100% { scale: 1; }
+}
+
+@media (max-width: 600px) {
+  .launch-gauge {
+    display: none;
+  }
+
+  .launch-sky__band span {
+    font-size: 0.64rem;
+  }
+}

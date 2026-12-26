@@ -307,9 +307,9 @@ blockquote {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 0 clamp(16px, 3vw, 28px);
+  padding: 0 clamp(18px, 3.2vw, 40px);
 }
 
 .main-stage {

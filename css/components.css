@@ -14,30 +14,30 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   background: transparent;
   border: 0;
-  padding: 4px 6px 4px 0;
+  padding: 4px 8px 4px 0;
   color: var(--text-primary);
   border-radius: var(--radius-pill);
   transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 .brand:hover {
-  opacity: 0.94;
+  opacity: 0.96;
 }
 
 .brand__mark {
-  width: 34px;
-  height: 34px;
+  width: 56px;
+  height: 56px;
   display: inline-flex;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.48));
+  filter: drop-shadow(0 0 20px rgba(192, 132, 252, 0.62));
   transition: filter var(--transition-fast), transform 360ms var(--ease-spring);
 }
 
 .brand:hover .brand__mark {
-  filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.68));
+  filter: drop-shadow(0 0 24px rgba(216, 180, 254, 0.8));
   transform: rotate(-8deg) scale(1.04);
 }
 
@@ -47,9 +47,11 @@
 }
 
 .brand__wordmark {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #faf5ff;
+  text-shadow: 0 0 24px rgba(192, 132, 252, 0.34);
 }
 
 .nav-links {
@@ -542,6 +544,16 @@
 
   .brand {
     grid-area: brand;
+    gap: 10px;
+  }
+
+  .brand__mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand__wordmark {
+    font-size: 1.52rem;
   }
 
   .streak-chip {

@@ -21,7 +21,7 @@ body.is-auth-view .main-stage {
 .auth-layout {
   position: relative;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1260px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
@@ -42,14 +42,14 @@ body.is-auth-view .main-stage {
 .auth-brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 13px;
 }
 
 .auth-brand__mark {
-  width: 40px;
-  height: 40px;
+  width: 60px;
+  height: 60px;
   display: inline-flex;
-  filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.52));
+  filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.64));
 }
 
 .auth-brand__mark svg {
@@ -58,8 +58,8 @@ body.is-auth-view .main-stage {
 }
 
 .auth-brand__name {
-  font-size: 1.32rem;
-  font-weight: 780;
+  font-size: 1.95rem;
+  font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-primary);
@@ -315,6 +315,12 @@ body.is-auth-view .main-stage {
 
 .input-wrap--password .text-input {
   padding-right: 44px;
+}
+
+/* Hide Microsoft Edge's native password-reveal button so only our custom toggle shows */
+.input-wrap--password .text-input::-ms-reveal,
+.input-wrap--password .text-input::-ms-clear {
+  display: none;
 }
 
 .pw-toggle {

@@ -90,7 +90,7 @@
 /* ---------- 2. Game Screen ---------- */
 .game-layout {
   width: 100%;
-  max-width: 700px;
+  max-width: 980px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -288,15 +288,15 @@
 /* ---------- 3. Results Screen ---------- */
 .results-layout {
   width: 100%;
-  max-width: 680px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
 .results-card {
-  padding: clamp(22px, 4vw, 34px);
+  padding: clamp(20px, 2.8vw, 28px) clamp(22px, 3vw, 34px);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
 
 .results-top {
@@ -509,6 +509,33 @@
   color: var(--text-muted);
 }
 
+.results-altitude-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(216, 180, 254, 0.34);
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #f3e8ff;
+}
+
+.results-altitude-banner[hidden] {
+  display: none !important;
+}
+
+.results-altitude-banner__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c084fc;
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.8);
+  flex-shrink: 0;
+}
+
 .score-breakdown {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -582,6 +609,82 @@
   gap: 10px;
 }
 
+@media (min-width: 861px) {
+  .results-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    grid-template-areas:
+      "top top"
+      "score explanation"
+      "recap rarity"
+      "breakdown sparks"
+      "actions actions";
+    gap: 16px 28px;
+    align-items: center;
+  }
+
+  .results-top {
+    grid-area: top;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .results-score-block {
+    grid-area: score;
+    padding: 4px 0 0;
+  }
+
+  .orbit-recap {
+    grid-area: recap;
+    align-self: start;
+  }
+
+  .score-breakdown {
+    grid-area: breakdown;
+    grid-template-columns: repeat(2, 1fr);
+    align-self: stretch;
+  }
+
+  .results-explanation {
+    grid-area: explanation;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .rarity-card {
+    grid-area: rarity;
+    align-self: stretch;
+  }
+
+  .other-sparks {
+    grid-area: sparks;
+    align-self: center;
+  }
+
+  .results-actions {
+    grid-area: actions;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .results-actions .btn--lg {
+    flex: 1 1 auto;
+    max-width: 360px;
+  }
+
+  .results-actions__secondary {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+}
+
 /* ---------- 4. Orbit Lexicon Screen ---------- */
 .lexicon-layout,
 .practice-layout {
@@ -589,7 +692,7 @@
   flex-direction: column;
   gap: 24px;
   width: 100%;
-  max-width: 900px;
+  max-width: 1260px;
   margin: 0 auto;
 }
 
